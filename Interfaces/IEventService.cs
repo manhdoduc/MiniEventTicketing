@@ -1,0 +1,21 @@
+using MiniEventTicketing.ViewModels.Event;
+
+namespace MiniEventTicketing.Interfaces;
+
+public interface IEventService
+{
+    /// <summary>Lấy danh sách tất cả events kèm Venue và TicketTypes</summary>
+    Task<IEnumerable<EventViewModel>> GetAllAsync();
+
+    /// <summary>Lấy chi tiết event theo Id, trả về null nếu không tồn tại</summary>
+    Task<EventViewModel?> GetByIdAsync(int id);
+
+    /// <summary>Tạo event mới, tự sinh EventCode</summary>
+    Task<EventViewModel> CreateAsync(EventCreateViewModel model);
+
+    /// <summary>Cập nhật event, trả về false nếu không tìm thấy</summary>
+    Task<bool> UpdateAsync(EventUpdateViewModel model);
+
+    /// <summary>Xóa event, trả về false nếu không tìm thấy</summary>
+    Task<bool> DeleteAsync(int id);
+}

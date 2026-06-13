@@ -1,6 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using MiniEventTicketing.Data;
+using MiniEventTicketing.Interfaces;
 using MiniEventTicketing.Options;
+using MiniEventTicketing.Repositories;
+using MiniEventTicketing.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,8 +16,18 @@ builder.Services.Configure<AppSettings>(builder.Configuration.GetSection("AppSet
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<IVenueRepository, VenueRepository>();
+builder.Services.AddScoped<IVenueService, VenueService>();
+// builder.Services.AddScoped<IStorageService, LocalStorageServices>(); // TODO: implement storage
+builder.Services.AddScoped<IEventRepository, EventRepository>();
+builder.Services.AddScoped<IEventService, EventService>();
+builder.Services.AddScoped<IBookingRepository, BookingRepository>();
+builder.Services.AddScoped<IBookingService, BookingService>();
 
 var app = builder.Build();
+
+// ── Seed data mẫu khi khởi động (chỉ chạy nếu bảng còn trống) ──────────
+await DbSeeder.SeedAsync(app.Services);
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

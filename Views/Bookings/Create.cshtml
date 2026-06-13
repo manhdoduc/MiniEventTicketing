@@ -1,0 +1,93 @@
+@model MiniEventTicketing.ViewModels.Booking.BookingCreateViewModel
+
+@{
+    ViewData["Title"] = "Đặt vé sự kiện";
+}
+
+<div class="container py-4" style="max-width: 640px;">
+    <h1 class="mb-1">🎟️ Đặt vé sự kiện</h1>
+    <p class="text-muted mb-4">Chọn sự kiện, loại vé và số lượng để đặt vé.</p>
+
+    @* Hiển thị lỗi tổng quát (hết ghế, lỗi DB...) *@
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            <strong>❌ Đặt vé thất bại:</strong>
+            <ul class="mb-0 mt-1">
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <li>@error.ErrorMessage</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+
+                @* Sự kiện *@
+                <div class="mb-3">
+                    <label asp-for="EventId" class="form-label fw-semibold">Sự kiện</label>
+                    <select asp-for="EventId"
+                            asp-items="ViewBag.Events"
+                            class="form-select"
+                            id="eventSelect">
+                        <option value="">-- Chọn sự kiện --</option>
+                    </select>
+                    <span asp-validation-for="EventId" class="text-danger small"></span>
+                </div>
+
+                @* Loại vé — sẽ load qua JS khi chọn Event (hoặc nhập thủ công Id) *@
+                <div class="mb-3">
+                    <label asp-for="TicketTypeId" class="form-label fw-semibold">Mã loại vé (TicketType Id)</label>
+                    <input asp-for="TicketTypeId"
+                           type="number"
+                           class="form-control"
+                           placeholder="Nhập Id của loại vé" />
+                    <div class="form-text">
+                        Xem danh sách loại vé tại trang chi tiết sự kiện (<a asp-controller="Events" asp-action="Index">Events</a>).
+                    </div>
+                    <span asp-validation-for="TicketTypeId" class="text-danger small"></span>
+                </div>
+
+                @* Số lượng *@
+                <div class="mb-3">
+                    <label asp-for="Quantity" class="form-label fw-semibold">Số lượng vé</label>
+                    <input asp-for="Quantity"
+                           type="number"
+                           min="1"
+                           max="10"
+                           class="form-control"
+                           style="width: 120px;" />
+                    <span asp-validation-for="Quantity" class="text-danger small"></span>
+                </div>
+
+                @* Địa chỉ giao vé *@
+                <div class="mb-4">
+                    <label asp-for="ShippingAddress" class="form-label fw-semibold">
+                        Địa chỉ giao vé <span class="text-muted fw-normal">(tuỳ chọn)</span>
+                    </label>
+                    <input asp-for="ShippingAddress"
+                           type="text"
+                           class="form-control"
+                           placeholder="Số nhà, đường, quận, thành phố..." />
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-4">
+                        🎫 Xác nhận đặt vé
+                    </button>
+                    <a asp-controller="Events" asp-action="Index" class="btn btn-outline-secondary">
+                        Huỷ
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,150 @@
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+@* ── Hero ────────────────────────────────────────────────────────────── *@
+<section class="hero-section">
+    <div class="container position-relative" style="z-index:1;">
+        <div class="row align-items-center">
+            <div class="col-lg-7 fade-in-up">
+                <p class="text-danger fw-semibold mb-2" style="letter-spacing:2px; font-size:.85rem;">
+                    🎫 MINI EVENT TICKETING
+                </p>
+                <h1 class="display-4 fw-bold text-white mb-3">
+                    Đặt vé sự kiện<br/>
+                    <span style="color:#e94560;">nhanh &amp; đơn giản</span>
+                </h1>
+                <p class="text-white-50 fs-5 mb-4">
+                    Hệ thống quản lý &amp; đặt vé sự kiện. Xem danh sách events,
+                    chọn loại vé phù hợp và đặt ngay trong vài giây.
+                </p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a asp-controller="Events" asp-action="Index"
+                       class="btn btn-danger btn-lg px-4">
+                        🎪 Xem Events
+                    </a>
+                    <a asp-controller="Bookings" asp-action="Create"
+                       class="btn btn-outline-light btn-lg px-4">
+                        🎟️ Đặt vé ngay
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 text-center d-none d-lg-block">
+                <div style="font-size: 9rem; line-height:1; opacity:0.8;">🎪</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* ── Quick Nav Cards ──────────────────────────────────────────────────── *@
+<section class="py-5">
+    <div class="container">
+        <h2 class="fw-bold text-center mb-4">Điều hướng nhanh</h2>
+        <div class="row g-4">
+
+            <div class="col-md-3">
+                <a asp-controller="Venues" asp-action="Index" class="text-decoration-none">
+                    <div class="card h-100 text-center p-4">
+                        <div style="font-size:3rem;">📍</div>
+                        <h5 class="fw-bold mt-2 mb-1">Venues</h5>
+                        <p class="text-muted small mb-0">
+                            Danh sách địa điểm tổ chức sự kiện
+                        </p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-3">
+                <a asp-controller="Events" asp-action="Index" class="text-decoration-none">
+                    <div class="card h-100 text-center p-4">
+                        <div style="font-size:3rem;">🎪</div>
+                        <h5 class="fw-bold mt-2 mb-1">Events</h5>
+                        <p class="text-muted small mb-0">
+                            Xem danh sách và chi tiết sự kiện
+                        </p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-3">
+                <a asp-controller="Bookings" asp-action="Create" class="text-decoration-none">
+                    <div class="card h-100 text-center p-4">
+                        <div style="font-size:3rem;">🎟️</div>
+                        <h5 class="fw-bold mt-2 mb-1">Đặt vé</h5>
+                        <p class="text-muted small mb-0">
+                            Chọn vé và đặt chỗ có transaction
+                        </p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-3">
+                <a asp-controller="DataHealth" asp-action="Index" class="text-decoration-none">
+                    <div class="card h-100 text-center p-4">
+                        <div style="font-size:3rem;">🩺</div>
+                        <h5 class="fw-bold mt-2 mb-1">DataHealth</h5>
+                        <p class="text-muted small mb-0">
+                            Migration, seed data, tracking demo
+                        </p>
+                    </div>
+                </a>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+@* ── Lab 4 Checklist ──────────────────────────────────────────────────── *@
+<section class="pb-5">
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <strong>📋 Lab 4 — Yêu cầu chức năng</strong>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex align-items-center gap-2">
+                                <span class="badge bg-success">✓</span>
+                                <code>GET /</code> — Trang chủ
+                            </li>
+                            <li class="list-group-item d-flex align-items-center gap-2">
+                                <span class="badge bg-success">✓</span>
+                                <code>GET /Events</code> — Danh sách Events (= Products)
+                            </li>
+                            <li class="list-group-item d-flex align-items-center gap-2">
+                                <span class="badge bg-success">✓</span>
+                                <code>GET /Events/Detail/1</code> — Chi tiết Event
+                            </li>
+                            <li class="list-group-item d-flex align-items-center gap-2">
+                                <span class="badge bg-success">✓</span>
+                                <code>GET /Venues</code> — Venues + số Event (= Categories)
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex align-items-center gap-2">
+                                <span class="badge bg-success">✓</span>
+                                <code>GET /DataHealth</code> — Migration, seed, tracking
+                            </li>
+                            <li class="list-group-item d-flex align-items-center gap-2">
+                                <span class="badge bg-success">✓</span>
+                                <code>GET /Bookings/Create</code> — Form đặt vé
+                            </li>
+                            <li class="list-group-item d-flex align-items-center gap-2">
+                                <span class="badge bg-success">✓</span>
+                                <code>POST /Bookings/Create</code> — Transaction + Rollback
+                            </li>
+                            <li class="list-group-item d-flex align-items-center gap-2">
+                                <span class="badge bg-success">✓</span>
+                                <code>GET /Bookings/Success</code> — Trang thành công
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

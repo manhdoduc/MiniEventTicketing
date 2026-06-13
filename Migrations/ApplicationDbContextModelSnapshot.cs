@@ -501,7 +501,7 @@ namespace MiniEventTicketing.Migrations
                     b.HasOne("MiniEventTicketing.Models.TicketType", "TicketType")
                         .WithMany("BookingItems")
                         .HasForeignKey("TicketTypeId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Booking");

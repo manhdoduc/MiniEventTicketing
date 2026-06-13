@@ -1,0 +1,19 @@
+using MiniEventTicketing.Models;
+
+namespace MiniEventTicketing.Interfaces;
+
+public interface IEventRepository
+{
+    /// <summary>Lấy tất cả Events, include Venue và TicketTypes (no-tracking)</summary>
+    Task<IEnumerable<Event>> GetAllAsync();
+
+    /// <summary>Lấy Event theo Id, include Venue, Organizer và TicketTypes</summary>
+    Task<Event?> GetByIdAsync(int id);
+
+    /// <summary>Lấy Event theo Id (tracked, dùng cho Update/Delete)</summary>
+    Task<Event?> GetByIdTrackedAsync(int id);
+
+    Task AddAsync(Event eventEntity);
+    Task UpdateAsync(Event eventEntity);
+    Task DeleteAsync(Event eventEntity);
+}

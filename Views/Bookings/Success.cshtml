@@ -1,0 +1,92 @@
+@model MiniEventTicketing.ViewModels.Booking.BookingViewModel
+
+@{
+    ViewData["Title"] = "Đặt vé thành công";
+}
+
+<div class="container py-5" style="max-width: 640px;">
+
+    @* Banner thành công *@
+    <div class="text-center mb-4">
+        <div class="display-1">🎉</div>
+        <h1 class="text-success fw-bold">Đặt vé thành công!</h1>
+        <p class="text-muted">Cảm ơn bạn đã đặt vé. Vui lòng thanh toán trước thời hạn.</p>
+    </div>
+
+    @* Thông tin đơn đặt vé *@
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-success text-white">
+            <strong>📋 Thông tin đơn đặt vé</strong>
+        </div>
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-5">Mã đặt vé</dt>
+                <dd class="col-7">
+                    <code class="fs-6 fw-bold text-primary">@Model.BookingCode</code>
+                </dd>
+
+                <dt class="col-5">Sự kiện</dt>
+                <dd class="col-7">@Model.EventTitle</dd>
+
+                <dt class="col-5">Trạng thái</dt>
+                <dd class="col-7">
+                    <span class="badge bg-warning text-dark">@Model.Status</span>
+                </dd>
+
+                <dt class="col-5">Thời hạn TT</dt>
+                <dd class="col-7 text-danger fw-semibold">
+                    @Model.PaymentDeadline.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                </dd>
+            </dl>
+        </div>
+    </div>
+
+    @* Chi tiết vé *@
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <strong>🎟️ Chi tiết vé</strong>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-sm mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Loại vé</th>
+                        <th class="text-end">Đơn giá</th>
+                        <th class="text-center">SL</th>
+                        <th class="text-end">Thành tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>@item.TicketTypeName</td>
+                            <td class="text-end">@item.UnitPrice.ToString("N0") ₫</td>
+                            <td class="text-center">@item.Quantity</td>
+                            <td class="text-end">@item.SubTotal.ToString("N0") ₫</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot class="table-light">
+                    <tr>
+                        <td colspan="3" class="text-end fw-bold">Tổng cộng</td>
+                        <td class="text-end fw-bold text-success fs-6">
+                            @Model.TotalAmount.ToString("N0") ₫
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    @* Actions *@
+    <div class="d-flex gap-2 justify-content-center">
+        <a asp-controller="Bookings" asp-action="Create" class="btn btn-primary">
+            🎫 Đặt vé khác
+        </a>
+        <a asp-controller="Events" asp-action="Index" class="btn btn-outline-secondary">
+            Xem sự kiện
+        </a>
+    </div>
+
+</div>

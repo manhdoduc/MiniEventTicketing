@@ -1,0 +1,106 @@
+using Microsoft.AspNetCore.Mvc;
+using MiniEventTicketing.Interfaces;
+using MiniEventTicketing.ViewModels.Venue;
+
+namespace MiniEventTicketing.Controllers;
+
+public class VenuesController(IVenueService venueService) : Controller
+{
+    // GET: Venues
+    public async Task<IActionResult> Index()
+    {
+        var venues = await venueService.GetAllAsync();
+        return View(venues);
+    }
+
+    // GET: Venues/Details/5
+    public async Task<IActionResult> Details(int? id)
+    {
+        if (id == null) return NotFound();
+
+        var venue = await venueService.GetByIdAsync(id.Value);
+        if (venue == null) return NotFound();
+
+        return View(venue);
+    }
+
+    // GET: Venues/Create
+    public IActionResult Create()
+    {
+        return View();
+    }
+
+    // POST: Venues/Create
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(VenueCreateViewModel model)
+    {
+        if (ModelState.IsValid)
+        {
+            await venueService.CreateAsync(model);
+            return RedirectToAction(nameof(Index));
+        }
+        return View(model);
+    }
+
+    // GET: Venues/Edit/5
+    public async Task<IActionResult> Edit(int? id)
+    {
+        if (id == null) return NotFound();
+
+        var venue = await venueService.GetByIdAsync(id.Value);
+        if (venue == null) return NotFound();
+
+        var model = new VenueUpdateViewModel
+        {
+            Id = venue.Id,
+            Name = venue.Name,
+            Address = venue.Address,
+            City = venue.City,
+            Capacity = venue.Capacity,
+            TotalSeats = venue.TotalSeats,
+            Description = venue.Description
+        };
+
+        return View(model);
+    }
+
+    // POST: Venues/Edit/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, VenueUpdateViewModel model)
+    {
+        if (id != model.Id) return NotFound();
+
+        if (ModelState.IsValid)
+        {
+            var result = await venueService.UpdateAsync(model);
+            if (!result) return NotFound();
+            
+            return RedirectToAction(nameof(Index));
+        }
+        return View(model);
+    }
+
+    // GET: Venues/Delete/5
+    public async Task<IActionResult> Delete(int? id)
+    {
+        if (id == null) return NotFound();
+
+        var venue = await venueService.GetByIdAsync(id.Value);
+        if (venue == null) return NotFound();
+
+        return View(venue);
+    }
+
+    // POST: Venues/Delete/5
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var result = await venueService.DeleteAsync(id);
+        if (!result) return NotFound();
+        
+        return RedirectToAction(nameof(Index));
+    }
+}

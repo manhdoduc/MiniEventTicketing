@@ -1,0 +1,45 @@
+@model EventViewModel
+
+@{
+    ViewData["Title"] = "Xóa Event";
+}
+
+<div class="container py-4" style="max-width: 560px;">
+    <h1 class="fw-bold mb-4 text-danger">🗑️ Xóa Event</h1>
+
+    <div class="card border-danger shadow-sm">
+        <div class="card-header bg-danger bg-opacity-10 text-danger">
+            <strong>⚠️ Xác nhận xóa</strong>
+        </div>
+        <div class="card-body">
+            <p class="mb-3">Bạn có chắc chắn muốn xóa sự kiện này không?</p>
+
+            <dl class="row mb-0">
+                <dt class="col-4">Mã</dt>
+                <dd class="col-8"><code>@Model.EventCode</code></dd>
+
+                <dt class="col-4">Tiêu đề</dt>
+                <dd class="col-8 fw-semibold">@Model.Title</dd>
+
+                <dt class="col-4">Địa điểm</dt>
+                <dd class="col-8">@Model.VenueName</dd>
+
+                <dt class="col-4">Ngày</dt>
+                <dd class="col-8">@Model.StartDate.ToString("dd/MM/yyyy")</dd>
+
+                <dt class="col-4">Trạng thái</dt>
+                <dd class="col-8"><span class="badge bg-secondary">@Model.Status</span></dd>
+            </dl>
+        </div>
+        <div class="card-footer bg-transparent">
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post"
+                  class="d-flex gap-2">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-danger px-4">
+                    🗑️ Xóa
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Huỷ</a>
+            </form>
+        </div>
+    </div>
+</div>

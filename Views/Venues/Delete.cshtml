@@ -1,0 +1,35 @@
+@model VenueViewModel
+
+@{
+    ViewData["Title"] = "Xóa Venue";
+}
+
+<div class="container py-4" style="max-width: 520px;">
+    <h1 class="fw-bold mb-4 text-danger">🗑️ Xóa Venue</h1>
+
+    <div class="card border-danger shadow-sm">
+        <div class="card-header bg-danger bg-opacity-10 text-danger">
+            <strong>⚠️ Xác nhận xóa</strong>
+        </div>
+        <div class="card-body">
+            <p class="mb-3">Bạn có chắc chắn muốn xóa địa điểm này không?</p>
+            <dl class="row mb-0">
+                <dt class="col-4">Tên</dt>
+                <dd class="col-8 fw-semibold">@Model.Name</dd>
+
+                <dt class="col-4">Thành phố</dt>
+                <dd class="col-8">@Model.City</dd>
+
+                <dt class="col-4">Địa chỉ</dt>
+                <dd class="col-8">@Model.Address</dd>
+            </dl>
+        </div>
+        <div class="card-footer bg-transparent">
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-danger px-4">🗑️ Xóa</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Huỷ</a>
+            </form>
+        </div>
+    </div>
+</div>

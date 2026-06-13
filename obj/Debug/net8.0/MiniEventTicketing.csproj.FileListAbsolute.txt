@@ -146,3 +146,6 @@ C:\Users\domanh\source\repos\Mini Event Ticketing\Mini Event Ticketing\obj\Debug
 C:\Users\domanh\source\repos\Mini Event Ticketing\Mini Event Ticketing\obj\Debug\net8.0\MiniEventTicketing.pdb
 C:\Users\domanh\source\repos\Mini Event Ticketing\Mini Event Ticketing\obj\Debug\net8.0\MiniEventTicketing.genruntimeconfig.cache
 C:\Users\domanh\source\repos\Mini Event Ticketing\Mini Event Ticketing\obj\Debug\net8.0\ref\MiniEventTicketing.dll
+C:\Users\domanh\source\repos\Mini Event Ticketing\Mini Event Ticketing\obj\Debug\net8.0\MiniEventTicketing.RazorAssemblyInfo.cache
+C:\Users\domanh\source\repos\Mini Event Ticketing\Mini Event Ticketing\obj\Debug\net8.0\MiniEventTicketing.RazorAssemblyInfo.cs
+C:\Users\domanh\source\repos\Mini Event Ticketing\Mini Event Ticketing\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt

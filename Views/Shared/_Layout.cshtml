@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Mini Event Ticketing — Hệ thống đặt vé sự kiện" />
+    <title>@ViewData["Title"] — Mini Event Ticketing</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+
+    @* ── Navbar ───────────────────────────────────────────────────────── *@
+    <nav class="navbar navbar-expand-md navbar-dark navbar-custom sticky-top">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-logo text-white" asp-controller="Home" asp-action="Index">
+                🎫 <span class="text-danger">Mini</span>Ticketing
+            </a>
+            <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#navbarMain">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarMain">
+                <ul class="navbar-nav ms-auto gap-1">
+                    <li class="nav-item">
+                        <a class="nav-link text-white" asp-controller="Home" asp-action="Index">
+                            🏠 Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" asp-controller="Venues" asp-action="Index">
+                            📍 Venues
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" asp-controller="Events" asp-action="Index">
+                            🎪 Events
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" asp-controller="Bookings" asp-action="Create">
+                            🎟️ Đặt vé
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" asp-controller="DataHealth" asp-action="Index">
+                            🩺 DataHealth
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    @* ── TempData Success Toast ─────────────────────────────────────────── *@
+    @if (TempData["Success"] != null)
+    {
+        <div class="position-fixed top-0 end-0 p-3" style="z-index: 9999; margin-top: 70px;">
+            <div class="toast show align-items-center text-bg-success border-0 shadow" role="alert">
+                <div class="d-flex">
+                    <div class="toast-body fw-semibold">
+                        ✅ @TempData["Success"]
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                            data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        </div>
+    }
+
+    @* ── Main content ──────────────────────────────────────────────────── *@
+    <main>
+        @RenderBody()
+    </main>
+
+    @* ── Footer ───────────────────────────────────────────────────────── *@
+    <footer class="py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-0 small">
+                © 2026 <strong class="text-white">MiniTicketing</strong> —
+                Lab 4: EF Core Repository Pattern &amp; Transaction
+            </p>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

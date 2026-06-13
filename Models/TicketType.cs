@@ -1,4 +1,4 @@
-﻿namespace MiniEventTicketing.Models;
+namespace MiniEventTicketing.Models;
 public class TicketType 
 {
     public int Id { get; set; }
@@ -7,8 +7,8 @@ public class TicketType
     public string Name { get; set; } = null!;       // "VIP", "Standard"
     public string? Description { get; set; }
     public decimal Price { get; set; }
-    public int TotalSeats { get; set; }
-    public int AvailableSeats { get; set; }          // giảm khi booking
+    public int TotalSeats { get; set; }      // tổng ghế ban đầu (bất biến)
+    public int AvailableSeats { get; set; }  // giảm khi booking
 
     // Navigation
     public Event Event { get; set; } = null!;

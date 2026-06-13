@@ -1,0 +1,93 @@
+@model EventCreateViewModel
+
+@{
+    ViewData["Title"] = "Tạo Event mới";
+}
+
+<div class="container py-4" style="max-width: 720px;">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="Index">Events</a></li>
+            <li class="breadcrumb-item active">Tạo mới</li>
+        </ol>
+    </nav>
+
+    <h1 class="fw-bold mb-4">+ Tạo Event mới</h1>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label asp-for="Title" class="form-label"></label>
+                        <input asp-for="Title" class="form-control" placeholder="VD: Đêm nhạc hội 2026" />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="3"
+                                  placeholder="Mô tả ngắn về sự kiện..."></textarea>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="VenueId" class="form-label"></label>
+                        <select asp-for="VenueId" asp-items="ViewBag.Venues" class="form-select">
+                            <option value="">-- Chọn địa điểm --</option>
+                        </select>
+                        <span asp-validation-for="VenueId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Status" class="form-label"></label>
+                        <select asp-for="Status" class="form-select"
+                                asp-items="Html.GetEnumSelectList<EventStatus>()">
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="StartDate" class="form-label"></label>
+                        <input asp-for="StartDate" type="datetime-local" class="form-control" />
+                        <span asp-validation-for="StartDate" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="EndDate" class="form-label"></label>
+                        <input asp-for="EndDate" type="datetime-local" class="form-control" />
+                        <span asp-validation-for="EndDate" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="OrganizerId" class="form-label"></label>
+                        <input asp-for="OrganizerId" class="form-control"
+                               placeholder="UserId của organizer (string)" />
+                        <span asp-validation-for="OrganizerId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="BannerUrl" class="form-label"></label>
+                        <input asp-for="BannerUrl" class="form-control" placeholder="https://..." />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="SeatingMapUrl" class="form-label"></label>
+                        <input asp-for="SeatingMapUrl" class="form-control" placeholder="https://..." />
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-4">💾 Tạo Event</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Huỷ</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

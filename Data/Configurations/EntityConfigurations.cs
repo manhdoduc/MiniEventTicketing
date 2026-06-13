@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MiniEventTicketing.Models;
 
@@ -50,5 +50,12 @@ public class BookingItemConfiguration : IEntityTypeConfiguration<BookingItem>
     {
         builder.Property(bi => bi.UnitPrice)
                .HasColumnType("decimal(18,2)");
+
+        // Fix: SQL Server không cho phép multiple cascade paths
+        // BookingItem có 2 FK cascade: Booking và TicketType → phải đổi 1 cái sang NoAction
+        builder.HasOne(bi => bi.TicketType)
+               .WithMany(t => t.BookingItems)
+               .HasForeignKey(bi => bi.TicketTypeId)
+               .OnDelete(DeleteBehavior.Restrict);
     }
 }
