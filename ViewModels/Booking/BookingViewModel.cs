@@ -6,7 +6,7 @@ namespace MiniEventTicketing.ViewModels.Booking;
 /// <summary>ViewModel hiển thị thông tin đơn đặt vé</summary>
 public class BookingViewModel
 {
-    public int Id { get; set; }
+    public Guid Id { get; set; }
 
     [Display(Name = "Mã đặt vé")]
     public string BookingCode { get; set; } = null!;

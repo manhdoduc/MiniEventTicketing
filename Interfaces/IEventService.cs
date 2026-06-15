@@ -8,7 +8,7 @@ public interface IEventService
     Task<IEnumerable<EventViewModel>> GetAllAsync();
 
     /// <summary>Lấy chi tiết event theo Id, trả về null nếu không tồn tại</summary>
-    Task<EventViewModel?> GetByIdAsync(int id);
+    Task<EventViewModel?> GetByIdAsync(Guid id);
 
     /// <summary>Tạo event mới, tự sinh EventCode</summary>
     Task<EventViewModel> CreateAsync(EventCreateViewModel model);
@@ -17,5 +17,8 @@ public interface IEventService
     Task<bool> UpdateAsync(EventUpdateViewModel model);
 
     /// <summary>Xóa event, trả về false nếu không tìm thấy</summary>
-    Task<bool> DeleteAsync(int id);
+    Task<bool> DeleteAsync(Guid id);
+
+    /// <summary>Tìm kiếm event theo điều kiện</summary>
+    Task<IEnumerable<EventViewModel>> SearchAsync(MiniEventTicketing.Options.EventSearch request);
 }

@@ -8,10 +8,12 @@ namespace MiniEventTicketing.Services;
 
 public class BookingService(
     IBookingRepository bookingRepository,
-    ApplicationDbContext context) : IBookingService
+    ApplicationDbContext context,
+    ICurrentUserService currentUser) : IBookingService
 {
-    public async Task<int> CreateAsync(BookingCreateViewModel model, string userId)
+    public async Task<Guid> CreateAsync(BookingCreateViewModel model)
     {
+        var userId = currentUser.UserId; // fallback nếu currentUser không có UserId (ví dụ khi test)
         // Bắt đầu transaction
         await using var transaction = await context.Database.BeginTransactionAsync();
 
@@ -31,7 +33,6 @@ public class BookingService(
             // ── Bước 3: Tạo Booking ───────────────────────────────────────────
             var booking = new Booking
             {
-                // TODO: Thay bằng User.FindFirstValue(ClaimTypes.NameIdentifier) khi có auth
                 UserId          = userId,
                 EventId         = model.EventId,
                 BookingCode     = GenerateBookingCode(),
@@ -71,7 +72,7 @@ public class BookingService(
         }
     }
 
-    public async Task<BookingViewModel?> GetByIdAsync(int bookingId)
+    public async Task<BookingViewModel?> GetByIdAsync(Guid bookingId)
     {
         var booking = await bookingRepository.GetBookingWithDetailsAsync(bookingId);
         if (booking == null) return null;

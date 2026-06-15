@@ -1,4 +1,5 @@
 @model IEnumerable<EventViewModel>
+@inject Microsoft.Extensions.Options.IOptions<MiniEventTicketing.Options.AppSettings> AppSettingsConfig
 
 @{
     ViewData["Title"] = "Danh sách Events";
@@ -12,9 +13,14 @@
             <h1 class="fw-bold mb-1">🎪 Events</h1>
             <p class="text-muted mb-0">Tất cả sự kiện đang diễn ra và sắp tới</p>
         </div>
-        <a asp-action="Create" class="btn btn-primary">
-            + Tạo Event
-        </a>
+        <div class="d-flex gap-2">
+            <a asp-action="Search" class="btn btn-outline-primary">
+                🔍 Tìm kiếm
+            </a>
+            <a asp-action="Create" class="btn btn-primary">
+                + Tạo Event
+            </a>
+        </div>
     </div>
 
     @if (!Model.Any())
@@ -77,6 +83,10 @@
                                         <span class="badge" style="background:#1a1a2e; color:white; font-size:0.75rem;">
                                             @t.Name — @t.Price.ToString("N0")₫
                                             <span class="text-warning">(@t.AvailableSeats ghế)</span>
+                                            @if (t.AvailableSeats > 0 && t.AvailableSeats <= AppSettingsConfig.Value.LowSeatThreshold)
+                                            {
+                                                <span class="badge bg-danger ms-1 text-white rounded-pill px-2">🔥 Sắp hết</span>
+                                            }
                                         </span>
                                     }
                                 </div>

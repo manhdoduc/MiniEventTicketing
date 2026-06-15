@@ -1,0 +1,166 @@
+@using MiniEventTicketing.Enums
+@model IEnumerable<MiniEventTicketing.ViewModels.Event.EventViewModel>
+@inject Microsoft.Extensions.Options.IOptions<MiniEventTicketing.Options.AppSettings> AppSettingsConfig
+
+@{
+    ViewData["Title"] = "Tìm kiếm sự kiện";
+    var searchRequest = ViewBag.SearchRequest as MiniEventTicketing.Options.EventSearch ?? new MiniEventTicketing.Options.EventSearch();
+}
+
+<div class="container py-4">
+
+    @* Header *@
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="fw-bold mb-1">🔍 Tìm kiếm sự kiện</h1>
+            <p class="text-muted mb-0">Tìm kiếm các sự kiện theo nhu cầu của bạn</p>
+        </div>
+    </div>
+
+    @* Filter Form *@
+    <div class="card mb-4 shadow-sm border-0">
+        <div class="card-body">
+            <form method="get" asp-action="Search" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Từ khóa</label>
+                    <input type="text" name="Keyword" class="form-control" value="@searchRequest.Keyword" placeholder="Nhập tên sự kiện, mô tả...">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Địa điểm</label>
+                    <select name="VenueId" class="form-select" asp-items="ViewBag.Venues">
+                        <option value="">-- Tất cả địa điểm --</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Trạng thái</label>
+                    <select name="Status" class="form-select">
+                        <option value="">-- Tất cả trạng thái --</option>
+                        <!option value="@((int)EventStatus.Draft)" @(searchRequest.Status == EventStatus.Draft ? "selected" : "")>Draft</!option>
+                        <!option value="@((int)EventStatus.Published)" @(searchRequest.Status == EventStatus.Published ? "selected" : "")>Published</!option>
+                        <!option value="@((int)EventStatus.Cancelled)" @(searchRequest.Status == EventStatus.Cancelled ? "selected" : "")>Cancelled</!option>
+                        <!option value="@((int)EventStatus.Completed)" @(searchRequest.Status == EventStatus.Completed ? "selected" : "")>Completed</!option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Từ ngày</label>
+                    <input type="date" name="FromDate" class="form-control" value="@searchRequest.FromDate?.ToString("yyyy-MM-dd")">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Đến ngày</label>
+                    <input type="date" name="ToDate" class="form-control" value="@searchRequest.ToDate?.ToString("yyyy-MM-dd")">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Sắp xếp theo</label>
+                    <select name="SortBy" class="form-select">
+                        <!option value="StartDate" @(searchRequest.SortBy == "StartDate" ? "selected" : "")>Ngày bắt đầu</!option>
+                        <!option value="Title" @(searchRequest.SortBy == "Title" ? "selected" : "")>Tên sự kiện</!option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Thứ tự</label>
+                    <div class="form-check mt-2">
+                        <input type="checkbox" name="Descending" class="form-check-input" value="true" id="descendingCheck" @(searchRequest.Descending ? "checked" : "")>
+                        <label class="form-check-label" for="descendingCheck">Giảm dần</label>
+                    </div>
+                </div>
+                
+                <div class="col-12 mt-4 text-end">
+                    <a asp-action="Search" class="btn btn-outline-secondary me-2">Đặt lại</a>
+                    <button type="submit" class="btn btn-primary px-4">Tìm kiếm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @* Results *@
+    <h5 class="mb-3">Kết quả tìm kiếm: @Model.Count() sự kiện</h5>
+
+    @if (!Model.Any())
+    {
+        <div class="card p-5 text-center shadow-sm border-0">
+            <div style="font-size:4rem;">🕵️‍♂️</div>
+            <h4 class="mt-3">Không tìm thấy sự kiện nào phù hợp</h4>
+            <p class="text-muted">Hãy thử thay đổi điều kiện tìm kiếm!</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var evt in Model)
+            {
+                <div class="col-md-6 col-lg-4 fade-in-up">
+                    <div class="card h-100 shadow-sm border-0 position-relative">
+                        @* Status badge *@
+                        <span class="position-absolute top-0 end-0 m-3">
+                            @switch (evt.Status)
+                            {
+                                case EventStatus.Published:
+                                    <span class="badge bg-success">Published</span>
+                                    break;
+                                case EventStatus.Draft:
+                                    <span class="badge bg-secondary">Draft</span>
+                                    break;
+                                case EventStatus.Cancelled:
+                                    <span class="badge bg-danger">Cancelled</span>
+                                    break;
+                                case EventStatus.Completed:
+                                    <span class="badge bg-dark">Completed</span>
+                                    break;
+                            }
+                        </span>
+
+                        <div class="card-body pb-2">
+                            <p class="text-muted small mb-1">
+                                <code>@evt.EventCode</code>
+                            </p>
+                            <h5 class="fw-bold mb-2">@evt.Title</h5>
+
+                            <div class="d-flex align-items-center gap-2 mb-1 text-muted small">
+                                <span>📍</span>
+                                <span>@evt.VenueName — @evt.VenueCity</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 mb-2 text-muted small">
+                                <span>📅</span>
+                                <span>@evt.StartDate.ToString("dd/MM/yyyy") – @evt.EndDate.ToString("dd/MM/yyyy")</span>
+                            </div>
+
+                            @if (evt.TicketTypes.Any())
+                            {
+                                <div class="d-flex flex-wrap gap-1 mt-2">
+                                    @foreach (var t in evt.TicketTypes)
+                                    {
+                                        <span class="badge" style="background:#1a1a2e; color:white; font-size:0.75rem;">
+                                            @t.Name — @t.Price.ToString("N0")₫
+                                            <span class="text-warning">(@t.AvailableSeats ghế)</span>
+                                            @if (t.AvailableSeats > 0 && t.AvailableSeats <= AppSettingsConfig.Value.LowSeatThreshold)
+                                            {
+                                                <span class="badge bg-danger ms-1 text-white rounded-pill px-2">🔥 Sắp hết</span>
+                                            }
+                                        </span>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="text-muted small fst-italic">Chưa có loại vé</p>
+                            }
+                        </div>
+
+                        <div class="card-footer bg-transparent border-0 pt-0 pb-3 px-3">
+                            <div class="d-flex gap-2">
+                                <a asp-action="Detail" asp-route-id="@evt.Id"
+                                   class="btn btn-sm btn-outline-primary flex-fill">
+                                    Chi tiết
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@evt.Id"
+                                   class="btn btn-sm btn-outline-secondary">✏️</a>
+                                <a asp-action="Delete" asp-route-id="@evt.Id"
+                                   class="btn btn-sm btn-outline-danger">🗑</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

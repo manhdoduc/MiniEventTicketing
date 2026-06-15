@@ -1,7 +1,9 @@
+using Azure.Core;
 using Microsoft.EntityFrameworkCore;
 using MiniEventTicketing.Data;
 using MiniEventTicketing.Interfaces;
 using MiniEventTicketing.Models;
+using MiniEventTicketing.Options;
 
 namespace MiniEventTicketing.Repositories;
 
@@ -17,7 +19,7 @@ public class EventRepository(ApplicationDbContext context) : IEventRepository
             .ToListAsync();
     }
 
-    public async Task<Event?> GetByIdAsync(int id)
+    public async Task<Event?> GetByIdAsync(Guid id)
     {
         return await context.Events
             .AsNoTracking()
@@ -27,7 +29,7 @@ public class EventRepository(ApplicationDbContext context) : IEventRepository
             .FirstOrDefaultAsync(e => e.Id == id);
     }
 
-    public async Task<Event?> GetByIdTrackedAsync(int id)
+    public async Task<Event?> GetByIdTrackedAsync(Guid id)
     {
         return await context.Events.FindAsync(id);
     }
@@ -48,5 +50,42 @@ public class EventRepository(ApplicationDbContext context) : IEventRepository
     {
         context.Events.Remove(eventEntity);
         await context.SaveChangesAsync();
+    }
+    public async Task<IEnumerable<Event>> EventSearchAsync(EventSearch request)
+    {
+        var query = context.Events.AsNoTracking()
+            .Include(e => e.Venue)
+            .Include(e => e.Organizer)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(request.Keyword))
+            query = query.Where(e =>
+                e.Title.Contains(request.Keyword) ||
+                (e.Description != null && e.Description.Contains(request.Keyword)));
+
+        if (request.FromDate.HasValue)
+            query = query.Where(e => e.StartDate >= request.FromDate.Value);
+
+        if (request.ToDate.HasValue)
+            query = query.Where(e => e.EndDate <= request.ToDate.Value);
+
+        if (request.Status.HasValue)
+            query = query.Where(e => e.Status == request.Status.Value);
+
+        if (request.VenueId.HasValue)
+            query = query.Where(e => e.VenueId == request.VenueId.Value);
+
+        if (request.OrganizerId.HasValue)
+            query = query.Where(e => e.OrganizerId == request.OrganizerId.Value);
+
+        // Sort
+        query = request.SortBy switch
+        {
+            "Title" => request.Descending ? query.OrderByDescending(e => e.Title)
+                                              : query.OrderBy(e => e.Title),
+            _ => request.Descending ? query.OrderByDescending(e => e.StartDate)
+                                              : query.OrderBy(e => e.StartDate),
+        };
+        return await query.ToListAsync();
     }
 }

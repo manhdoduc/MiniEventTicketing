@@ -1,9 +1,9 @@
-﻿namespace MiniEventTicketing.Models;
+namespace MiniEventTicketing.Models;
 public class BookingItem
 {
-    public int Id { get; set; }
-    public int BookingId { get; set; }
-    public int TicketTypeId { get; set; }
+    public Guid Id { get; set; }
+    public Guid BookingId { get; set; }
+    public Guid TicketTypeId { get; set; }
 
     public int Quantity { get; set; }
     public decimal UnitPrice { get; set; }   // snapshot giá lúc đặt — không FK sang TicketType.Price

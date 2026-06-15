@@ -59,12 +59,6 @@
                         <span asp-validation-for="EndDate" class="text-danger small"></span>
                     </div>
 
-                    <div class="col-12">
-                        <label asp-for="OrganizerId" class="form-label"></label>
-                        <input asp-for="OrganizerId" class="form-control"
-                               placeholder="UserId của organizer (string)" />
-                        <span asp-validation-for="OrganizerId" class="text-danger small"></span>
-                    </div>
 
                     <div class="col-md-6">
                         <label asp-for="BannerUrl" class="form-label"></label>
@@ -78,6 +72,58 @@
                 </div>
 
                 <hr class="my-4" />
+                
+                <h4 class="fw-bold mb-3">Loại vé (Ticket Types)</h4>
+                @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty] != null)
+                {
+                    <div class="alert alert-danger">
+                        @foreach (var error in ViewData.ModelState[string.Empty]?.Errors ?? Enumerable.Empty<Microsoft.AspNetCore.Mvc.ModelBinding.ModelError>())
+                        {
+                            <p class="mb-0">@error.ErrorMessage</p>
+                        }
+                    </div>
+                }
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="ticketTypesTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Tên loại vé</th>
+                                <th>Mô tả</th>
+                                <th>Giá vé</th>
+                                <th>Số lượng ghế</th>
+                                <th style="width: 50px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="ticketTypesBody">
+                            @if (Model != null && Model.TicketTypes != null && Model.TicketTypes.Any())
+                            {
+                                for (int i = 0; i < Model.TicketTypes.Count; i++)
+                                {
+                                    <tr class="ticket-row">
+                                        <td>
+                                            <input name="TicketTypes[@i].Name" value="@Model.TicketTypes[i].Name" class="form-control" required />
+                                        </td>
+                                        <td>
+                                            <input name="TicketTypes[@i].Description" value="@Model.TicketTypes[i].Description" class="form-control" />
+                                        </td>
+                                        <td>
+                                            <input name="TicketTypes[@i].Price" type="number" min="0" value="@Model.TicketTypes[i].Price" class="form-control" required />
+                                        </td>
+                                        <td>
+                                            <input name="TicketTypes[@i].TotalSeats" type="number" min="1" value="@Model.TicketTypes[i].TotalSeats" class="form-control" required />
+                                        </td>
+                                        <td class="text-center align-middle">
+                                            <button type="button" class="btn btn-sm btn-outline-danger btn-remove-ticket">🗑</button>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <button type="button" class="btn btn-outline-primary mb-4" id="btnAddTicketType">+ Thêm loại vé</button>
+
+                <hr class="mb-4 mt-2" />
 
                 <div class="d-flex gap-2">
                     <button type="submit" class="btn btn-primary px-4">💾 Tạo Event</button>
@@ -90,4 +136,51 @@
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const btnAdd = document.getElementById("btnAddTicketType");
+            const tbody = document.getElementById("ticketTypesBody");
+
+            btnAdd.addEventListener("click", function () {
+                const rowCount = tbody.querySelectorAll("tr").length;
+                const tr = document.createElement("tr");
+                tr.className = "ticket-row";
+                tr.innerHTML = `
+                    <td>
+                        <input name="TicketTypes[${rowCount}].Name" class="form-control" placeholder="VD: VIP" required />
+                    </td>
+                    <td>
+                        <input name="TicketTypes[${rowCount}].Description" class="form-control" placeholder="Mô tả" />
+                    </td>
+                    <td>
+                        <input name="TicketTypes[${rowCount}].Price" type="number" min="0" class="form-control" value="0" required />
+                    </td>
+                    <td>
+                        <input name="TicketTypes[${rowCount}].TotalSeats" type="number" min="1" class="form-control" value="100" required />
+                    </td>
+                    <td class="text-center align-middle">
+                        <button type="button" class="btn btn-sm btn-outline-danger btn-remove-ticket">🗑</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            tbody.addEventListener("click", function (e) {
+                if (e.target.classList.contains("btn-remove-ticket") || e.target.closest(".btn-remove-ticket")) {
+                    e.target.closest("tr").remove();
+                    // Re-index rows so model binding works
+                    const rows = tbody.querySelectorAll("tr.ticket-row");
+                    rows.forEach((row, index) => {
+                        const inputs = row.querySelectorAll("input");
+                        inputs.forEach(input => {
+                            const name = input.getAttribute("name");
+                            if (name) {
+                                input.setAttribute("name", name.replace(/TicketTypes\[\d+\]/, `TicketTypes[${index}]`));
+                            }
+                        });
+                    });
+                }
+            });
+        });
+    </script>
 }

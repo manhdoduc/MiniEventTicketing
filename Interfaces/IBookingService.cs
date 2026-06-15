@@ -12,8 +12,8 @@ public interface IBookingService
     /// - Commit hoặc Rollback nếu lỗi
     /// Trả về BookingId nếu thành công, ném exception nếu thất bại.
     /// </summary>
-    Task<int> CreateAsync(BookingCreateViewModel model, string userId);
+    Task<Guid> CreateAsync(BookingCreateViewModel model);
 
     /// <summary>Lấy chi tiết booking để hiển thị trang Success</summary>
-    Task<BookingViewModel?> GetByIdAsync(int bookingId);
+    Task<BookingViewModel?> GetByIdAsync(Guid bookingId);
 }

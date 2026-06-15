@@ -21,11 +21,7 @@ public class EventCreateViewModel
 
     [Required(ErrorMessage = "Vui lòng chọn địa điểm")]
     [Display(Name = "Địa điểm")]
-    public int VenueId { get; set; }
-
-    [Required(ErrorMessage = "Vui lòng chọn ban tổ chức")]
-    [Display(Name = "Organizer (UserId)")]
-    public string OrganizerId { get; set; } = null!;
+    public Guid VenueId { get; set; }
 
     [Required(ErrorMessage = "Vui lòng nhập ngày bắt đầu")]
     [Display(Name = "Ngày bắt đầu")]
@@ -37,4 +33,6 @@ public class EventCreateViewModel
 
     [Display(Name = "Trạng thái")]
     public EventStatus Status { get; set; } = EventStatus.Draft;
+
+    public List<TicketTypeCreateViewModel> TicketTypes { get; set; } = [];
 }

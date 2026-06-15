@@ -1,19 +1,19 @@
-﻿using MiniEventTicketing.Enums;
+using MiniEventTicketing.Enums;
 using System.Net.Sockets;
 
 namespace MiniEventTicketing.Models;
 
 public class Event
 {
-    public int Id { get; set; }
+    public Guid Id { get; set; }
     public string EventCode { get; set; } = null!;  // EVT-2024-001
     public string Title { get; set; } = null!;
     public string? Description { get; set; }
     public string? BannerUrl { get; set; }
     public string? SeatingMapUrl { get; set; }
 
-    public int VenueId { get; set; }
-    public string OrganizerId { get; set; } = null!;  // FK → AspNetUsers.Id (string)
+    public Guid VenueId { get; set; }
+    public Guid OrganizerId { get; set; }  // FK → AspNetUsers.Id (Guid)
 
     public DateTime StartDate { get; set; }
     public DateTime EndDate { get; set; }

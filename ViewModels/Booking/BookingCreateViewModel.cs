@@ -7,11 +7,11 @@ public class BookingCreateViewModel
 {
     [Required(ErrorMessage = "Vui lòng chọn sự kiện")]
     [Display(Name = "Sự kiện")]
-    public int EventId { get; set; }
+    public Guid EventId { get; set; }
 
     [Required(ErrorMessage = "Vui lòng chọn loại vé")]
     [Display(Name = "Loại vé")]
-    public int TicketTypeId { get; set; }
+    public Guid TicketTypeId { get; set; }
 
     [Required(ErrorMessage = "Vui lòng nhập số lượng vé")]
     [Range(1, 10, ErrorMessage = "Số lượng vé từ 1 đến 10")]

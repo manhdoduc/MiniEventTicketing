@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using MiniEventTicketing.Interfaces;
+using MiniEventTicketing.Options;
 using MiniEventTicketing.ViewModels.Event;
 
 namespace MiniEventTicketing.Controllers;
@@ -14,8 +15,17 @@ public class EventsController(IEventService eventService, IVenueService venueSer
         return View(events);
     }
 
+    // GET: /Events/Search
+    public async Task<IActionResult> Search([FromQuery] EventSearch request)
+    {
+        var events = await eventService.SearchAsync(request);
+        ViewBag.SearchRequest = request;
+        await PopulateVenueDropdownAsync(request.VenueId);
+        return View(events);
+    }
+
     // GET: /Events/Detail/5
-    public async Task<IActionResult> Detail(int? id)
+    public async Task<IActionResult> Detail(Guid? id)
     {
         if (id == null) return NotFound();
 
@@ -39,9 +49,27 @@ public class EventsController(IEventService eventService, IVenueService venueSer
     {
         if (ModelState.IsValid)
         {
-            await eventService.CreateAsync(model);
-            TempData["Success"] = "Tạo sự kiện thành công!";
-            return RedirectToAction(nameof(Index));
+            // Kiểm tra tổng số ghế của các loại vé không vượt quá sức chứa của địa điểm
+            var venue = await venueService.GetByIdAsync(model.VenueId);
+            if (venue != null)
+            {
+                var totalTicketSeats = model.TicketTypes?.Sum(t => t.TotalSeats) ?? 0;
+                if (totalTicketSeats > venue.TotalSeats)
+                {
+                    ModelState.AddModelError(string.Empty, $"Tổng số lượng vé phát hành ({totalTicketSeats}) vượt quá sức chứa của địa điểm ({venue.TotalSeats}).");
+                }
+                else if (model.TicketTypes == null || model.TicketTypes.Count == 0)
+                {
+                    ModelState.AddModelError(string.Empty, "Vui lòng thêm ít nhất một loại vé cho sự kiện.");
+                }
+            }
+
+            if (ModelState.IsValid)
+            {
+                await eventService.CreateAsync(model);
+                TempData["Success"] = "Tạo sự kiện thành công!";
+                return RedirectToAction(nameof(Index));
+            }
         }
 
         await PopulateVenueDropdownAsync(model.VenueId);
@@ -49,7 +77,7 @@ public class EventsController(IEventService eventService, IVenueService venueSer
     }
 
     // GET: /Events/Edit/5
-    public async Task<IActionResult> Edit(int? id)
+    public async Task<IActionResult> Edit(Guid? id)
     {
         if (id == null) return NotFound();
 
@@ -75,7 +103,7 @@ public class EventsController(IEventService eventService, IVenueService venueSer
     // POST: /Events/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, EventUpdateViewModel model)
+    public async Task<IActionResult> Edit(Guid id, EventUpdateViewModel model)
     {
         if (id != model.Id) return NotFound();
 
@@ -93,7 +121,7 @@ public class EventsController(IEventService eventService, IVenueService venueSer
     }
 
     // GET: /Events/Delete/5
-    public async Task<IActionResult> Delete(int? id)
+    public async Task<IActionResult> Delete(Guid? id)
     {
         if (id == null) return NotFound();
 
@@ -106,7 +134,7 @@ public class EventsController(IEventService eventService, IVenueService venueSer
     // POST: /Events/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int id)
+    public async Task<IActionResult> DeleteConfirmed(Guid id)
     {
         var result = await eventService.DeleteAsync(id);
         if (!result) return NotFound();
@@ -117,7 +145,7 @@ public class EventsController(IEventService eventService, IVenueService venueSer
 
     // ─── Private Helpers ───────────────────────────────────────────────────────
 
-    private async Task PopulateVenueDropdownAsync(int? selectedVenueId = null)
+    private async Task PopulateVenueDropdownAsync(Guid? selectedVenueId = null)
     {
         var venues = await venueService.GetAllAsync();
         ViewBag.Venues = new SelectList(venues, "Id", "Name", selectedVenueId);

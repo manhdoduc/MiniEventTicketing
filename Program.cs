@@ -1,6 +1,8 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MiniEventTicketing.Data;
 using MiniEventTicketing.Interfaces;
+using MiniEventTicketing.Models;
 using MiniEventTicketing.Options;
 using MiniEventTicketing.Repositories;
 using MiniEventTicketing.Services;
@@ -24,10 +26,27 @@ builder.Services.AddScoped<IEventService, EventService>();
 builder.Services.AddScoped<IBookingRepository, BookingRepository>();
 builder.Services.AddScoped<IBookingService, BookingService>();
 
+// Configure Identity
+builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>()
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddDefaultTokenProviders();
+
+// Add HttpContextAccessor and Auth/User Services
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserServices>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+
 var app = builder.Build();
 
+// Đảm bảo Database đã được migrate trước
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await context.Database.MigrateAsync();
+}
+
 // ── Seed data mẫu khi khởi động (chỉ chạy nếu bảng còn trống) ──────────
-await DbSeeder.SeedAsync(app.Services);
+//await DbSeeder.SeedAsync(app.Services);
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -42,6 +61,7 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(

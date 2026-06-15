@@ -5,7 +5,7 @@ namespace MiniEventTicketing.ViewModels.Event;
 
 public class EventViewModel
 {
-    public int Id { get; set; }
+    public Guid Id { get; set; }
 
     [Display(Name = "Mã sự kiện")]
     public string EventCode { get; set; } = null!;
@@ -29,7 +29,7 @@ public class EventViewModel
     public EventStatus Status { get; set; }
 
     // Venue info
-    public int VenueId { get; set; }
+    public Guid VenueId { get; set; }
 
     [Display(Name = "Địa điểm")]
     public string VenueName { get; set; } = null!;
@@ -47,7 +47,7 @@ public class EventViewModel
 
 public class TicketTypeViewModel
 {
-    public int Id { get; set; }
+    public Guid Id { get; set; }
 
     [Display(Name = "Loại vé")]
     public string Name { get; set; } = null!;

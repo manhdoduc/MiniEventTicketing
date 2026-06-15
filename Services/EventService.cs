@@ -1,11 +1,12 @@
 using MiniEventTicketing.Enums;
 using MiniEventTicketing.Interfaces;
 using MiniEventTicketing.Models;
+using MiniEventTicketing.Options;
 using MiniEventTicketing.ViewModels.Event;
 
 namespace MiniEventTicketing.Services;
 
-public class EventService(IEventRepository eventRepository) : IEventService
+public class EventService(IEventRepository eventRepository, ICurrentUserService currentUser) : IEventService
 {
     public async Task<IEnumerable<EventViewModel>> GetAllAsync()
     {
@@ -13,7 +14,7 @@ public class EventService(IEventRepository eventRepository) : IEventService
         return events.Select(MapToViewModel);
     }
 
-    public async Task<EventViewModel?> GetByIdAsync(int id)
+    public async Task<EventViewModel?> GetByIdAsync(Guid id)
     {
         var eventEntity = await eventRepository.GetByIdAsync(id);
         if (eventEntity == null) return null;
@@ -31,10 +32,18 @@ public class EventService(IEventRepository eventRepository) : IEventService
             BannerUrl = model.BannerUrl,
             SeatingMapUrl = model.SeatingMapUrl,
             VenueId = model.VenueId,
-            OrganizerId = model.OrganizerId,
+            OrganizerId = currentUser.UserId,
             StartDate = model.StartDate,
             EndDate = model.EndDate,
-            Status = model.Status
+            Status = model.Status,
+            TicketTypes = model.TicketTypes?.Select(t => new TicketType
+            {
+                Name = t.Name,
+                Description = t.Description,
+                Price = t.Price,
+                TotalSeats = t.TotalSeats,
+                AvailableSeats = t.TotalSeats // Khởi tạo số ghế khả dụng bằng tổng số ghế
+            }).ToList() ?? new List<TicketType>()
         };
 
         await eventRepository.AddAsync(eventEntity);
@@ -62,13 +71,19 @@ public class EventService(IEventRepository eventRepository) : IEventService
         return true;
     }
 
-    public async Task<bool> DeleteAsync(int id)
+    public async Task<bool> DeleteAsync(Guid id)
     {
         var eventEntity = await eventRepository.GetByIdTrackedAsync(id);
         if (eventEntity == null) return false;
 
         await eventRepository.DeleteAsync(eventEntity);
         return true;
+    }
+
+    public async Task<IEnumerable<EventViewModel>> SearchAsync(EventSearch request)
+    {
+        var events = await eventRepository.EventSearchAsync(request);
+        return events.Select(MapToViewModel);
     }
 
     // ─── Private Helpers ───────────────────────────────────────────────────────

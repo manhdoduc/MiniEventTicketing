@@ -4,7 +4,7 @@ namespace MiniEventTicketing.ViewModels.Venue;
 
 public class VenueViewModel
 {
-    public int Id { get; set; }
+    public Guid Id { get; set; }
 
     [Display(Name = "Tên địa điểm")]
     public string Name { get; set; } = null!;

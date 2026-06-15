@@ -5,8 +5,8 @@ namespace MiniEventTicketing.Interfaces;
 public interface IVenueService
 {
     Task<IEnumerable<VenueViewModel>> GetAllAsync();
-    Task<VenueViewModel?> GetByIdAsync(int id);
+    Task<VenueViewModel?> GetByIdAsync(Guid id);
     Task<VenueViewModel> CreateAsync(VenueCreateViewModel model);
     Task<bool> UpdateAsync(VenueUpdateViewModel model);
-    Task<bool> DeleteAsync(int id);
+    Task<bool> DeleteAsync(Guid id);
 }

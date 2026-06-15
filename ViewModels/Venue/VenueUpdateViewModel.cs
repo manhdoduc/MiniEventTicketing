@@ -4,7 +4,7 @@ namespace MiniEventTicketing.ViewModels.Venue;
 
 public class VenueUpdateViewModel
 {
-    public int Id { get; set; }
+    public Guid Id { get; set; }
 
     [Required(ErrorMessage = "Vui lòng nhập tên địa điểm")]
     [MaxLength(200)]

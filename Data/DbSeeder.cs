@@ -11,7 +11,7 @@ namespace MiniEventTicketing.Data;
 public static class DbSeeder
 {
     // ID cố định cho demo user (khớp với DemoUserId trong BookingsController)
-    private const string DemoUserId    = "demo-user-id";
+    private static readonly Guid DemoUserId    = Guid.Parse("3BA43D62-5360-4A30-A29A-D3F2BB371CC2");
     private const string DemoUserName  = "demo@miniticketing.com";
 
     public static async Task SeedAsync(IServiceProvider services)
@@ -19,8 +19,7 @@ public static class DbSeeder
         using var scope   = services.CreateScope();
         var context       = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-        // Đảm bảo DB đã được migrate
-        await context.Database.MigrateAsync();
+        // Migrate DB đã được thực hiện ở Program.cs
 
         // ── 1. Seed ApplicationUser (demo organizer) ───────────────────────
         if (!await context.Users.AnyAsync(u => u.Id == DemoUserId))

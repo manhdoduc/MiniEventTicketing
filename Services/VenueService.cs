@@ -21,7 +21,7 @@ public class VenueService(IVenueRepository venueRepository) : IVenueService
         });
     }
 
-    public async Task<VenueViewModel?> GetByIdAsync(int id)
+    public async Task<VenueViewModel?> GetByIdAsync(Guid id)
     {
         var venue = await venueRepository.GetByIdAsync(id);
         if (venue == null) return null;
@@ -81,7 +81,7 @@ public class VenueService(IVenueRepository venueRepository) : IVenueService
         return true;
     }
 
-    public async Task<bool> DeleteAsync(int id)
+    public async Task<bool> DeleteAsync(Guid id)
     {
         var venue = await venueRepository.GetByIdAsync(id);
         if (venue == null) return false;

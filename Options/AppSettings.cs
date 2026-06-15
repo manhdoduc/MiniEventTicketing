@@ -1,8 +1,9 @@
-﻿namespace MiniEventTicketing.Options;
+namespace MiniEventTicketing.Options;
 
 public class AppSettings
 {
     public string AppName { get; set; } = string.Empty;
     public string SupportEmail { get; set; } = string.Empty;
     public bool EnableSeedData { get; set; }
+    public int LowSeatThreshold { get; set; } = 10;
 }

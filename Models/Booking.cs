@@ -1,13 +1,13 @@
-﻿using MiniEventTicketing.Enums;
+using MiniEventTicketing.Enums;
 
 namespace MiniEventTicketing.Models;
 
 // Models/Booking.cs
 public class Booking
 {
-    public int Id { get; set; }
-    public string UserId { get; set; } = null!;
-    public int EventId { get; set; }
+    public Guid Id { get; set; }
+    public Guid UserId { get; set; }
+    public Guid EventId { get; set; }
 
     public string BookingCode { get; set; } = null!;  // EVT-A3F9B2
     public decimal TotalAmount { get; set; }

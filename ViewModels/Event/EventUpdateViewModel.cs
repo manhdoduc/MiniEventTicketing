@@ -5,7 +5,7 @@ namespace MiniEventTicketing.ViewModels.Event;
 
 public class EventUpdateViewModel
 {
-    public int Id { get; set; }
+    public Guid Id { get; set; }
 
     [Required(ErrorMessage = "Vui lòng nhập tiêu đề")]
     [MaxLength(300)]
@@ -23,7 +23,7 @@ public class EventUpdateViewModel
 
     [Required(ErrorMessage = "Vui lòng chọn địa điểm")]
     [Display(Name = "Địa điểm")]
-    public int VenueId { get; set; }
+    public Guid VenueId { get; set; }
 
     [Required(ErrorMessage = "Vui lòng nhập ngày bắt đầu")]
     [Display(Name = "Ngày bắt đầu")]

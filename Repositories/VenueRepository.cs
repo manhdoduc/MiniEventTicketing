@@ -12,7 +12,7 @@ public class VenueRepository(ApplicationDbContext context) : IVenueRepository
         return await context.Venues.AsNoTracking().ToListAsync();
     }
 
-    public async Task<Venue?> GetByIdAsync(int id)
+    public async Task<Venue?> GetByIdAsync(Guid id)
     {
         return await context.Venues.FindAsync(id);
     }

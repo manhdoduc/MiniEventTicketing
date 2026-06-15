@@ -9,9 +9,6 @@ public class BookingsController(
     IBookingService bookingService,
     IEventService eventService) : Controller
 {
-    // Hardcode userId tạm — TODO: thay bằng User.FindFirstValue(ClaimTypes.NameIdentifier) khi có auth
-    private const string DemoUserId = "demo-user-id";
-
     // GET: /Bookings/Create
     public async Task<IActionResult> Create()
     {
@@ -32,7 +29,7 @@ public class BookingsController(
 
         try
         {
-            var bookingId = await bookingService.CreateAsync(model, DemoUserId);
+            var bookingId = await bookingService.CreateAsync(model);
 
             TempData["Success"] = "Đặt vé thành công!";
             return RedirectToAction(nameof(Success), new { id = bookingId });
@@ -53,7 +50,7 @@ public class BookingsController(
     }
 
     // GET: /Bookings/Success/5
-    public async Task<IActionResult> Success(int id)
+    public async Task<IActionResult> Success(Guid id)
     {
         var booking = await bookingService.GetByIdAsync(id);
         if (booking == null) return NotFound();
@@ -61,9 +58,27 @@ public class BookingsController(
         return View(booking);
     }
 
+    // GET: /Bookings/GetTicketTypes?eventId={eventId}
+    [HttpGet]
+    public async Task<IActionResult> GetTicketTypes(Guid eventId)
+    {
+        var eventVm = await eventService.GetByIdAsync(eventId);
+        if (eventVm == null) return NotFound();
+
+        var ticketTypes = eventVm.TicketTypes.Select(t => new {
+            id = t.Id,
+            name = t.Name,
+            price = t.Price,
+            availableSeats = t.AvailableSeats,
+            totalSeats = t.TotalSeats
+        });
+
+        return Json(ticketTypes);
+    }
+
     // ─── Private Helpers ───────────────────────────────────────────────────────
 
-    private async Task PopulateDropdownsAsync(int? selectedEventId = null)
+    private async Task PopulateDropdownsAsync(Guid? selectedEventId = null)
     {
         var events = await eventService.GetAllAsync();
         ViewBag.Events = new SelectList(events, "Id", "Title", selectedEventId);

@@ -14,7 +14,7 @@ public class VenuesController(IVenueService venueService) : Controller
     }
 
     // GET: Venues/Details/5
-    public async Task<IActionResult> Details(int? id)
+    public async Task<IActionResult> Details(Guid? id)
     {
         if (id == null) return NotFound();
 
@@ -44,7 +44,7 @@ public class VenuesController(IVenueService venueService) : Controller
     }
 
     // GET: Venues/Edit/5
-    public async Task<IActionResult> Edit(int? id)
+    public async Task<IActionResult> Edit(Guid? id)
     {
         if (id == null) return NotFound();
 
@@ -68,7 +68,7 @@ public class VenuesController(IVenueService venueService) : Controller
     // POST: Venues/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, VenueUpdateViewModel model)
+    public async Task<IActionResult> Edit(Guid id, VenueUpdateViewModel model)
     {
         if (id != model.Id) return NotFound();
 
@@ -83,7 +83,7 @@ public class VenuesController(IVenueService venueService) : Controller
     }
 
     // GET: Venues/Delete/5
-    public async Task<IActionResult> Delete(int? id)
+    public async Task<IActionResult> Delete(Guid? id)
     {
         if (id == null) return NotFound();
 
@@ -96,7 +96,7 @@ public class VenuesController(IVenueService venueService) : Controller
     // POST: Venues/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int id)
+    public async Task<IActionResult> DeleteConfirmed(Guid id)
     {
         var result = await venueService.DeleteAsync(id);
         if (!result) return NotFound();

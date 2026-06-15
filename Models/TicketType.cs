@@ -1,8 +1,8 @@
 namespace MiniEventTicketing.Models;
 public class TicketType 
 {
-    public int Id { get; set; }
-    public int EventId { get; set; }
+    public Guid Id { get; set; }
+    public Guid EventId { get; set; }
 
     public string Name { get; set; } = null!;       // "VIP", "Standard"
     public string? Description { get; set; }
