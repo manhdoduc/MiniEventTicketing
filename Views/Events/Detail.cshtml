@@ -126,6 +126,10 @@
                            class="btn btn-primary">
                             🎟️ Đặt vé sự kiện này
                         </a>
+                        <a asp-controller="Events" asp-action="BookingHistory" asp-route-id="@Model.Id"
+                           class="btn btn-outline-info">
+                            📋 Lịch sử Booking
+                        </a>
                         <a asp-action="Edit" asp-route-id="@Model.Id"
                            class="btn btn-outline-secondary">
                             ✏️ Chỉnh sửa

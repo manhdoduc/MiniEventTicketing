@@ -20,7 +20,6 @@ builder.Services.Configure<AppSettings>(builder.Configuration.GetSection("AppSet
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<IVenueRepository, VenueRepository>();
 builder.Services.AddScoped<IVenueService, VenueService>();
-// builder.Services.AddScoped<IStorageService, LocalStorageServices>(); // TODO: implement storage
 builder.Services.AddScoped<IEventRepository, EventRepository>();
 builder.Services.AddScoped<IEventService, EventService>();
 builder.Services.AddScoped<IBookingRepository, BookingRepository>();
@@ -46,7 +45,7 @@ using (var scope = app.Services.CreateScope())
 }
 
 // ── Seed data mẫu khi khởi động (chỉ chạy nếu bảng còn trống) ──────────
-//await DbSeeder.SeedAsync(app.Services);
+await DbSeeder.SeedAsync(app.Services);
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

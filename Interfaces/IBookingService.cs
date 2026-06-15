@@ -16,4 +16,7 @@ public interface IBookingService
 
     /// <summary>Lấy chi tiết booking để hiển thị trang Success</summary>
     Task<BookingViewModel?> GetByIdAsync(Guid bookingId);
+
+    /// <summary>Lấy toàn bộ lịch sử booking của một Event (dành cho Admin/Organizer)</summary>
+    Task<List<EventBookingHistoryViewModel>> GetBookingHistoryByEventAsync(Guid eventId);
 }

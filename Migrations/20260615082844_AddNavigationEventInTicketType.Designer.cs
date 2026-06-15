@@ -12,8 +12,8 @@ using MiniEventTicketing.Data;
 namespace MiniEventTicketing.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260615075211_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20260615082844_AddNavigationEventInTicketType")]
+    partial class AddNavigationEventInTicketType
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

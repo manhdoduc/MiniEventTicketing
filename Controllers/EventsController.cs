@@ -6,7 +6,10 @@ using MiniEventTicketing.ViewModels.Event;
 
 namespace MiniEventTicketing.Controllers;
 
-public class EventsController(IEventService eventService, IVenueService venueService) : Controller
+public class EventsController(
+    IEventService eventService,
+    IVenueService venueService,
+    IBookingService bookingService) : Controller
 {
     // GET: /Events
     public async Task<IActionResult> Index()
@@ -144,6 +147,22 @@ public class EventsController(IEventService eventService, IVenueService venueSer
     }
 
     // ─── Private Helpers ───────────────────────────────────────────────────────
+
+    // GET: /Events/BookingHistory/5
+    public async Task<IActionResult> BookingHistory(Guid? id)
+    {
+        if (id == null) return NotFound();
+
+        var eventVm = await eventService.GetByIdAsync(id.Value);
+        if (eventVm == null) return NotFound();
+
+        var history = await bookingService.GetBookingHistoryByEventAsync(id.Value);
+
+        ViewBag.EventTitle = eventVm.Title;
+        ViewBag.EventId    = id.Value;
+
+        return View(history);
+    }
 
     private async Task PopulateVenueDropdownAsync(Guid? selectedVenueId = null)
     {

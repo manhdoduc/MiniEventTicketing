@@ -13,24 +13,28 @@ public class BookingService(
 {
     public async Task<Guid> CreateAsync(BookingCreateViewModel model)
     {
-        var userId = currentUser.UserId; // fallback nếu currentUser không có UserId (ví dụ khi test)
+        var userId = currentUser.UserId;
         // Bắt đầu transaction
         await using var transaction = await context.Database.BeginTransactionAsync();
 
         try
         {
-            // ── Bước 1: Lấy TicketType (tracked) để kiểm tra tồn kho ──────────
+            // ── Bước 1: Kiểm tra user đã đăng nhập chưa ─────────────────────────
+            if (userId == Guid.Empty)
+                throw new InvalidOperationException("Bạn cần đăng nhập để đặt vé.");
+
+            // ── Bước 2: Lấy TicketType (tracked) để kiểm tra tồn kho ──────────
             var ticketType = await bookingRepository.GetTicketTypeTrackedAsync(model.TicketTypeId);
 
             if (ticketType == null)
                 throw new InvalidOperationException("Loại vé không tồn tại.");
 
-            // ── Bước 2: Kiểm tra số ghế còn lại ──────────────────────────────
+            // ── Bước 3: Kiểm tra số ghế còn lại ──────────────────────────────
             if (ticketType.AvailableSeats < model.Quantity)
                 throw new InvalidOperationException(
                     $"Không đủ ghế. Chỉ còn {ticketType.AvailableSeats} ghế cho loại vé '{ticketType.Name}'.");
 
-            // ── Bước 3: Tạo Booking ───────────────────────────────────────────
+            // ── Bước 4: Tạo Booking ───────────────────────────────────────────
             var booking = new Booking
             {
                 UserId          = userId,
@@ -41,25 +45,25 @@ public class BookingService(
                 PaymentDeadline = DateTime.UtcNow.AddHours(24),
                 ShippingAddress = model.ShippingAddress,
 
-                // ── Bước 4: Tạo BookingItem (snapshot giá lúc đặt) ────────────
+                // ── Bước 5: Tạo BookingItem ───────────────────────────────────
                 BookingItems =
                 [
                     new BookingItem
                     {
                         TicketTypeId = ticketType.Id,
                         Quantity     = model.Quantity,
-                        UnitPrice    = ticketType.Price   // snapshot giá, không FK nữa
+                        UnitPrice    = ticketType.Price   
                     }
                 ]
             };
 
-            // ── Bước 5: Trừ AvailableSeats ────────────────────────────────────
+            // ── Bước 6: Trừ AvailableSeats ────────────────────────────────────
             ticketType.AvailableSeats -= model.Quantity;
 
-            // ── Bước 6: Lưu tất cả (Booking + BookingItem + cập nhật TicketType)
+            // ── Bước 7: Lưu tất cả (Booking + BookingItem + cập nhật TicketType)
             await bookingRepository.AddBookingAsync(booking);
 
-            // ── Bước 7: Commit transaction ────────────────────────────────────
+            // ── Bước 8: Commit transaction ────────────────────────────────────
             await transaction.CommitAsync();
 
             return booking.Id;
@@ -68,7 +72,7 @@ public class BookingService(
         {
             // Rollback nếu bất kỳ bước nào thất bại
             await transaction.RollbackAsync();
-            throw; // ném lại để Controller bắt và hiển thị thông báo lỗi
+            throw; 
         }
     }
 
@@ -92,6 +96,21 @@ public class BookingService(
                 Quantity       = bi.Quantity
             }).ToList()
         };
+    }
+
+
+    public async Task<List<EventBookingHistoryViewModel>> GetBookingHistoryByEventAsync(Guid eventId)
+    {
+        var items = await bookingRepository.GetBookingItemsByEventIdAsync(eventId);
+        return items.Select(bi => new EventBookingHistoryViewModel
+        {
+            BookingCode    = bi.Booking?.BookingCode ?? string.Empty,
+            CustomerName   = bi.Booking?.User?.UserName ?? string.Empty,
+            TicketTypeName = bi.TicketType?.Name ?? string.Empty,
+            Quantity       = bi.Quantity,
+            TotalAmount    = bi.SubTotal,
+            Status         = bi.Booking?.Status ?? BookingStatus.PendingPayment,
+        }).ToList();
     }
 
     // ── Private Helpers ────────────────────────────────────────────────────────

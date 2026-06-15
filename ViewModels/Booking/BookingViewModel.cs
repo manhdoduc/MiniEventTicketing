@@ -40,3 +40,4 @@ public class BookingItemViewModel
     [Display(Name = "Thành tiền")]
     public decimal SubTotal => UnitPrice * Quantity;
 }
+

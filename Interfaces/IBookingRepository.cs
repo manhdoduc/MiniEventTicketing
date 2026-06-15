@@ -12,4 +12,9 @@ public interface IBookingRepository
 
     /// <summary>Lấy Booking theo Id kèm Items và Event để hiển thị trang Success</summary>
     Task<Booking?> GetBookingWithDetailsAsync(Guid bookingId);
+
+    // 
+    Task<IEnumerable<BookingItem>> GetBookingItemsByEventIdAsync(Guid eventId);
+
+
 }
