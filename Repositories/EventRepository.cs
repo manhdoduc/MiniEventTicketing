@@ -88,4 +88,28 @@ public class EventRepository(ApplicationDbContext context) : IEventRepository
         };
         return await query.ToListAsync();
     }
+
+    public async Task<TicketType?> GetTicketTypeByIdAsync(Guid id)
+    {
+        return await context.TicketTypes
+            .AsNoTracking()
+            .Include(t => t.Event)
+            .FirstOrDefaultAsync(t => t.Id == id);
+    }
+
+    public async Task<TicketType?> GetTicketTypeByIdTrackedAsync(Guid id)
+    {
+        return await context.TicketTypes
+            .Include(t => t.Event)
+                .ThenInclude(e => e.Venue)
+            .Include(t => t.Event)
+                .ThenInclude(e => e.TicketTypes)
+            .FirstOrDefaultAsync(t => t.Id == id);
+    }
+
+    public async Task UpdateTicketTypeAsync(TicketType ticketType)
+    {
+        context.TicketTypes.Update(ticketType);
+        await context.SaveChangesAsync();
+    }
 }

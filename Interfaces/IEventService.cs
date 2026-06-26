@@ -21,4 +21,9 @@ public interface IEventService
 
     /// <summary>Tìm kiếm event theo điều kiện</summary>
     Task<IEnumerable<EventViewModel>> SearchAsync(MiniEventTicketing.Options.EventSearch request);
+    /// <summary>Lấy thông tin vé để hiển thị form AdjustStock</summary>
+    Task<AdjustStockViewModel?> GetAdjustStockViewModelAsync(Guid ticketTypeId);
+
+    /// <summary>Thực hiện thay đổi số lượng ghế (AdjustStock) và xử lý Concurrency</summary>
+    Task<bool> AdjustStockAsync(AdjustStockViewModel model);
 }

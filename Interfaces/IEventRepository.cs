@@ -19,4 +19,9 @@ public interface IEventRepository
     Task DeleteAsync(Event eventEntity);
 
     Task<IEnumerable<Event>> EventSearchAsync(EventSearch request);
+
+    // TicketType methods
+    Task<TicketType?> GetTicketTypeByIdAsync(Guid id);
+    Task<TicketType?> GetTicketTypeByIdTrackedAsync(Guid id);
+    Task UpdateTicketTypeAsync(TicketType ticketType);
 }

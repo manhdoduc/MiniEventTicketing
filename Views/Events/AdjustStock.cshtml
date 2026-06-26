@@ -1,0 +1,72 @@
+@model MiniEventTicketing.ViewModels.Event.AdjustStockViewModel
+
+@{
+    ViewData["Title"] = "Điều chỉnh số lượng ghế";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">⚙️ Điều chỉnh số lượng ghế</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="Stock" method="post">
+                    <input type="hidden" asp-for="TicketTypeId" />
+                    <input type="hidden" asp-for="EventId" />
+                    <input type="hidden" asp-for="RowVersion" />
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="EventTitle" class="form-label fw-bold"></label>
+                        <input asp-for="EventTitle" class="form-control" readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="TicketTypeName" class="form-label fw-bold"></label>
+                        <input asp-for="TicketTypeName" class="form-control" readonly />
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label asp-for="CurrentTotalSeats" class="form-label fw-bold"></label>
+                            <input asp-for="CurrentTotalSeats" class="form-control bg-light" readonly />
+                        </div>
+                        <div class="col-6">
+                            <label asp-for="CurrentAvailableSeats" class="form-label fw-bold"></label>
+                            <input asp-for="CurrentAvailableSeats" class="form-control bg-light" readonly />
+                        </div>
+                    </div>
+
+                    <div class="mb-3 border-start border-4 border-warning ps-3 bg-light p-3">
+                        <label asp-for="AdjustAmount" class="form-label fw-bold text-danger">Số lượng điều chỉnh (Nhập số âm để giảm)</label>
+                        <input asp-for="AdjustAmount" class="form-control form-control-lg" type="number" />
+                        <span asp-validation-for="AdjustAmount" class="text-danger"></span>
+                        <div class="form-text mt-2">
+                            <strong>Lưu ý:</strong>
+                            <ul class="mb-0">
+                                <li>Ví dụ: Nhập <code>50</code> để thêm 50 ghế, nhập <code>-20</code> để bớt 20 ghế.</li>
+                                <li>Tổng số ghế và số ghế khả dụng sẽ tự động cập nhật sau khi lưu.</li>
+                                <li>Tổng số ghế không được vượt quá sức chứa của địa điểm.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a asp-controller="Events" asp-action="Detail" asp-route-id="@Model.EventId" class="btn btn-outline-secondary">
+                            ⬅️ Quay lại Event
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            💾 Lưu thay đổi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

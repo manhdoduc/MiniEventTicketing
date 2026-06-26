@@ -162,6 +162,45 @@ public class EventsController(
         return RedirectToAction(nameof(Index));
     }
 
+    // GET: /Events/Stock/5
+    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
+    public async Task<IActionResult> AdjustStock(Guid? id)
+    {
+        if (id == null) return NotFound();
+
+        var model = await eventService.GetAdjustStockViewModelAsync(id.Value);
+        if (model == null) return NotFound();
+
+        return View("AdjustStock", model);
+    }
+
+    // POST: /Events/Stock/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
+    public async Task<IActionResult> AdjustStock(Guid id, AdjustStockViewModel model)
+    {
+        if (id != model.TicketTypeId) return NotFound();
+
+        if (ModelState.IsValid)
+        {
+            try
+            {
+                var result = await eventService.AdjustStockAsync(model);
+                if (!result) return NotFound();
+
+                TempData["Success"] = "Điều chỉnh số lượng ghế thành công!";
+                return RedirectToAction(nameof(Detail), new { id = model.EventId });
+            }
+            catch (InvalidOperationException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+            }
+        }
+
+        return View("AdjustStock", model);
+    }
+
     // ─── Private Helpers ───────────────────────────────────────────────────────
 
     // GET: /Events/BookingHistory/5

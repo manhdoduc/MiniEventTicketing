@@ -100,6 +100,69 @@ public class EventService(IEventRepository eventRepository, ICurrentUserService 
         return events.Select(MapToViewModel);
     }
 
+    public async Task<AdjustStockViewModel?> GetAdjustStockViewModelAsync(Guid ticketTypeId)
+    {
+        var ticketType = await eventRepository.GetTicketTypeByIdAsync(ticketTypeId);
+        if (ticketType == null) return null;
+
+        return new AdjustStockViewModel
+        {
+            TicketTypeId = ticketType.Id,
+            EventId = ticketType.EventId,
+            EventTitle = ticketType.Event?.Title ?? string.Empty,
+            TicketTypeName = ticketType.Name,
+            CurrentTotalSeats = ticketType.TotalSeats,
+            CurrentAvailableSeats = ticketType.AvailableSeats,
+            AdjustAmount = 0,
+            RowVersion = ticketType.RowVersion
+        };
+    }
+
+    public async Task<bool> AdjustStockAsync(AdjustStockViewModel model)
+    {
+        var ticketType = await eventRepository.GetTicketTypeByIdTrackedAsync(model.TicketTypeId);
+        if (ticketType == null) return false;
+
+        if (ticketType.TotalSeats + model.AdjustAmount < 0)
+        {
+            throw new InvalidOperationException("Tổng số lượng ghế sau khi điều chỉnh không được nhỏ hơn 0.");
+        }
+        
+        if (ticketType.AvailableSeats + model.AdjustAmount < 0)
+        {
+            throw new InvalidOperationException("Số lượng ghế khả dụng sau khi điều chỉnh không được nhỏ hơn 0.");
+        }
+
+        // Validate Venue Capacity
+        if (ticketType.Event?.Venue != null && model.AdjustAmount > 0)
+        {
+            var venueCapacity = ticketType.Event.Venue.TotalSeats;
+            var currentTotalTicketSeats = ticketType.Event.TicketTypes.Sum(t => t.TotalSeats);
+            if (currentTotalTicketSeats + model.AdjustAmount > venueCapacity)
+            {
+                throw new InvalidOperationException($"Điều chỉnh vượt quá sức chứa. Tổng số vé: {currentTotalTicketSeats + model.AdjustAmount}, Sức chứa địa điểm: {venueCapacity}");
+            }
+        }
+
+        ticketType.TotalSeats += model.AdjustAmount;
+        ticketType.AvailableSeats += model.AdjustAmount;
+        ticketType.RowVersion = model.RowVersion;
+
+        try
+        {
+            await eventRepository.UpdateTicketTypeAsync(ticketType);
+            Log.Information("User {UserId} adjusted stock for TicketType {TicketTypeId}. Change: {ChangeAmount}, New Total: {TotalSeats}, New Available: {AvailableSeats}", 
+                currentUser.UserId, ticketType.Id, model.AdjustAmount, ticketType.TotalSeats, ticketType.AvailableSeats);
+        }
+        catch (Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException)
+        {
+            Log.Warning("User {UserId} attempted to adjust stock for TicketType {TicketTypeId} but it was modified by another user.", currentUser.UserId, ticketType.Id);
+            throw new InvalidOperationException("Thông tin vé đã bị thay đổi bởi người dùng khác. Vui lòng tải lại trang và thử lại.");
+        }
+
+        return true;
+    }
+
     // ─── Private Helpers ───────────────────────────────────────────────────────
 
     private static EventViewModel MapToViewModel(Event e) => new()

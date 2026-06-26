@@ -87,6 +87,7 @@
                                     <th>Mô tả</th>
                                     <th class="text-end">Giá</th>
                                     <th class="text-center">Còn lại</th>
+                                    <th class="text-end">Thao tác</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -106,6 +107,11 @@
                                             {
                                                 <span class="badge bg-success">@t.AvailableSeats ghế</span>
                                             }
+                                        </td>
+                                        <td class="text-end">
+                                            <a asp-action="Stock" asp-route-id="@t.Id" class="btn btn-sm btn-outline-warning">
+                                                ⚙️
+                                            </a>
                                         </td>
                                     </tr>
                                 }
