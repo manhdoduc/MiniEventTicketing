@@ -3,6 +3,7 @@ using MiniEventTicketing.Enums;
 using MiniEventTicketing.Interfaces;
 using MiniEventTicketing.Models;
 using MiniEventTicketing.ViewModels.Booking;
+using Serilog;
 
 namespace MiniEventTicketing.Services;
 
@@ -31,9 +32,10 @@ public class BookingService(
 
             // ── Bước 3: Kiểm tra số ghế còn lại ──────────────────────────────
             if (ticketType.AvailableSeats < model.Quantity)
+            {
                 throw new InvalidOperationException(
                     $"Không đủ ghế. Chỉ còn {ticketType.AvailableSeats} ghế cho loại vé '{ticketType.Name}'.");
-
+            }
             // ── Bước 4: Tạo Booking ───────────────────────────────────────────
             var booking = new Booking
             {
@@ -65,6 +67,8 @@ public class BookingService(
 
             // ── Bước 8: Commit transaction ────────────────────────────────────
             await transaction.CommitAsync();
+            
+            Log.Information("Created new booking {BookingId} with code '{BookingCode}'", booking.Id, booking.BookingCode);
 
             return booking.Id;
         }

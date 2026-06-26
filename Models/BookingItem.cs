@@ -1,7 +1,7 @@
 namespace MiniEventTicketing.Models;
-public class BookingItem
+public class BookingItem : BaseEntity
 {
-    public Guid Id { get; set; }
+
     public Guid BookingId { get; set; }
     public Guid TicketTypeId { get; set; }
 

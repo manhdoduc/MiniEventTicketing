@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using MiniEventTicketing.ViewModels.Event;
+using Microsoft.AspNetCore.Authorization;
+using MiniEventTicketing.Enums;
 using MiniEventTicketing.Interfaces;
 using MiniEventTicketing.Options;
-using MiniEventTicketing.ViewModels.Event;
 
 namespace MiniEventTicketing.Controllers;
 
@@ -39,6 +41,7 @@ public class EventsController(
     }
 
     // GET: /Events/Create
+    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
     public async Task<IActionResult> Create()
     {
         await PopulateVenueDropdownAsync();
@@ -48,6 +51,7 @@ public class EventsController(
     // POST: /Events/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
     public async Task<IActionResult> Create(EventCreateViewModel model)
     {
         if (ModelState.IsValid)
@@ -80,6 +84,7 @@ public class EventsController(
     }
 
     // GET: /Events/Edit/5
+    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
     public async Task<IActionResult> Edit(Guid? id)
     {
         if (id == null) return NotFound();
@@ -96,7 +101,8 @@ public class EventsController(
             VenueId = eventVm.VenueId,
             StartDate = eventVm.StartDate,
             EndDate = eventVm.EndDate,
-            Status = eventVm.Status
+            Status = eventVm.Status,
+            RowVersion = eventVm.RowVersion
         };
 
         await PopulateVenueDropdownAsync(model.VenueId);
@@ -106,17 +112,25 @@ public class EventsController(
     // POST: /Events/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
     public async Task<IActionResult> Edit(Guid id, EventUpdateViewModel model)
     {
         if (id != model.Id) return NotFound();
 
         if (ModelState.IsValid)
         {
-            var result = await eventService.UpdateAsync(model);
-            if (!result) return NotFound();
+            try
+            {
+                var result = await eventService.UpdateAsync(model);
+                if (!result) return NotFound();
 
-            TempData["Success"] = "Cập nhật sự kiện thành công!";
-            return RedirectToAction(nameof(Index));
+                TempData["Success"] = "Cập nhật sự kiện thành công!";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (InvalidOperationException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+            }
         }
 
         await PopulateVenueDropdownAsync(model.VenueId);
@@ -124,6 +138,7 @@ public class EventsController(
     }
 
     // GET: /Events/Delete/5
+    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
     public async Task<IActionResult> Delete(Guid? id)
     {
         if (id == null) return NotFound();
@@ -137,6 +152,7 @@ public class EventsController(
     // POST: /Events/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
     public async Task<IActionResult> DeleteConfirmed(Guid id)
     {
         var result = await eventService.DeleteAsync(id);
@@ -149,6 +165,7 @@ public class EventsController(
     // ─── Private Helpers ───────────────────────────────────────────────────────
 
     // GET: /Events/BookingHistory/5
+    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
     public async Task<IActionResult> BookingHistory(Guid? id)
     {
         if (id == null) return NotFound();

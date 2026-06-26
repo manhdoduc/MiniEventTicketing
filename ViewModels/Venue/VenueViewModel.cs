@@ -23,4 +23,6 @@ public class VenueViewModel
 
     [Display(Name = "Mô tả")]
     public string? Description { get; set; }
+
+    public byte[] RowVersion { get; set; } = [];
 }

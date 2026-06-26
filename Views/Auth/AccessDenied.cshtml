@@ -1,0 +1,28 @@
+@{
+    ViewData["Title"] = "Không có quyền truy cập";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Mini Event Ticketing</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+            <h1 class="display-1 fw-bold text-danger">403</h1>
+            <h2 class="mb-4">Từ chối truy cập</h2>
+            <p class="lead mb-5">Bạn không có đủ quyền (Role) để xem trang này hoặc thực hiện hành động này.</p>
+            <a href="/" class="btn btn-primary btn-lg rounded-pill px-5">Quay lại trang chủ</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -18,7 +18,9 @@
         <div class="card-body p-4">
             <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
                 @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3 fw-bold"></div>
                 <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="RowVersion" />
 
                 <div class="row g-3">
                     <div class="col-12">

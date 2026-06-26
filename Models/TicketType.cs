@@ -1,7 +1,7 @@
 namespace MiniEventTicketing.Models;
-public class TicketType 
+public class TicketType : BaseEntity
 {
-    public Guid Id { get; set; }
+
     public Guid EventId { get; set; }  // FK → Event.Id
 
     public string Name { get; set; } = null!;       // "VIP", "Standard"

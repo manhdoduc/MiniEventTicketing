@@ -2,9 +2,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using MiniEventTicketing.Interfaces;
 using MiniEventTicketing.ViewModels.Booking;
+using Microsoft.AspNetCore.Authorization;
 
 namespace MiniEventTicketing.Controllers;
 
+[Authorize]
 public class BookingsController(
     IBookingService bookingService,
     IEventService eventService) : Controller

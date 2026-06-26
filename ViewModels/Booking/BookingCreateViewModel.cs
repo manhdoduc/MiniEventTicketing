@@ -20,4 +20,5 @@ public class BookingCreateViewModel
 
     [Display(Name = "Địa chỉ giao vé (nếu có)")]
     public string? ShippingAddress { get; set; }
+
 }

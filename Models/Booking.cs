@@ -3,9 +3,9 @@ using MiniEventTicketing.Enums;
 namespace MiniEventTicketing.Models;
 
 // Models/Booking.cs
-public class Booking
+public class Booking : BaseEntity
 {
-    public Guid Id { get; set; }
+
     public Guid UserId { get; set; }
     public Guid EventId { get; set; }
 

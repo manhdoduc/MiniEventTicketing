@@ -29,4 +29,5 @@ public class VenueCreateViewModel
 
     [Display(Name = "Mô tả")]
     public string? Description { get; set; }
+
 }

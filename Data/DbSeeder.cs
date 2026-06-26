@@ -20,24 +20,47 @@ public static class DbSeeder
         var context       = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
         // Migrate DB đã được thực hiện ở Program.cs
+        var userManager = scope.ServiceProvider.GetRequiredService<Microsoft.AspNetCore.Identity.UserManager<ApplicationUser>>();
 
-        // ── 1. Seed ApplicationUser (demo organizer) ───────────────────────
-        if (!await context.Users.AnyAsync(u => u.Id == DemoUserId))
+        // ── 1. Seed ApplicationUsers (Admin, Organizer, User) ──────────────────
+        var usersToSeed = new List<(ApplicationUser User, string Role)>
         {
-            context.Users.Add(new ApplicationUser
+            (new ApplicationUser
             {
-                Id                   = DemoUserId,
-                FullName             = "Demo Organizer",
-                UserName             = DemoUserName,
-                NormalizedUserName   = DemoUserName.ToUpper(),
-                Email                = DemoUserName,
-                NormalizedEmail      = DemoUserName.ToUpper(),
-                EmailConfirmed       = true,
-                SecurityStamp        = Guid.NewGuid().ToString(),
-                ConcurrencyStamp     = Guid.NewGuid().ToString(),
-                PasswordHash         = "AQ-placeholder-no-login-needed"
-            });
-            await context.SaveChangesAsync();
+                Id = Guid.NewGuid(),
+                FullName = "Demo Administrator",
+                UserName = "admin@miniticketing.com",
+                Email = "admin@miniticketing.com",
+                EmailConfirmed = true
+            }, RoleNames.Administrator),
+            (new ApplicationUser
+            {
+                Id = DemoUserId, // Giữ ID này để không lỗi foreign key của Event (OrganizerId)
+                FullName = "Demo Organizer",
+                UserName = "organizer@miniticketing.com",
+                Email = "organizer@miniticketing.com",
+                EmailConfirmed = true
+            }, RoleNames.Organizer),
+            (new ApplicationUser
+            {
+                Id = Guid.NewGuid(),
+                FullName = "Demo User",
+                UserName = "user@miniticketing.com",
+                Email = "user@miniticketing.com",
+                EmailConfirmed = true
+            }, RoleNames.User)
+        };
+
+        foreach (var (user, role) in usersToSeed)
+        {
+            if (await userManager.FindByEmailAsync(user.Email) == null)
+            {
+                var result = await userManager.CreateAsync(user, "Password123!");
+                if (result.Succeeded)
+                {
+                    await userManager.AddToRoleAsync(user, role);
+                }
+            }
         }
 
         // ── 2. Seed Venues ─────────────────────────────────────────────────

@@ -1,10 +1,11 @@
 using MiniEventTicketing.Interfaces;
 using MiniEventTicketing.Models;
 using MiniEventTicketing.ViewModels.Venue;
+using Serilog;
 
 namespace MiniEventTicketing.Services;
 
-public class VenueService(IVenueRepository venueRepository) : IVenueService
+public class VenueService(IVenueRepository venueRepository, ICurrentUserService currentUser) : IVenueService
 {
     public async Task<IEnumerable<VenueViewModel>> GetAllAsync()
     {
@@ -17,7 +18,8 @@ public class VenueService(IVenueRepository venueRepository) : IVenueService
             City = v.City,
             Capacity = v.Capacity,
             TotalSeats = v.TotalSeats,
-            Description = v.Description
+            Description = v.Description,
+            RowVersion = v.RowVersion
         });
     }
 
@@ -34,7 +36,8 @@ public class VenueService(IVenueRepository venueRepository) : IVenueService
             City = venue.City,
             Capacity = venue.Capacity,
             TotalSeats = venue.TotalSeats,
-            Description = venue.Description
+            Description = venue.Description,
+            RowVersion = venue.RowVersion
         };
     }
 
@@ -52,6 +55,8 @@ public class VenueService(IVenueRepository venueRepository) : IVenueService
 
         await venueRepository.AddAsync(venue);
 
+        Log.Information("Created new venue {VenueId} with name '{VenueName}'", venue.Id, venue.Name);
+
         return new VenueViewModel
         {
             Id = venue.Id,
@@ -60,7 +65,8 @@ public class VenueService(IVenueRepository venueRepository) : IVenueService
             City = venue.City,
             Capacity = venue.Capacity,
             TotalSeats = venue.TotalSeats,
-            Description = venue.Description
+            Description = venue.Description,
+            RowVersion = venue.RowVersion
         };
     }
 
@@ -75,8 +81,18 @@ public class VenueService(IVenueRepository venueRepository) : IVenueService
         venue.Capacity = model.Capacity;
         venue.TotalSeats = model.TotalSeats;
         venue.Description = model.Description;
+        venue.RowVersion = model.RowVersion;
 
-        await venueRepository.UpdateAsync(venue);
+        try
+        {
+            await venueRepository.UpdateAsync(venue);
+            Log.Information("Updated venue {VenueId} with name '{VenueName}'", venue.Id, venue.Name);
+        }
+        catch (Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException)
+        {
+            Log.Warning("User {UserId} attempted to update venue {VenueId} but it was modified by another user.", currentUser.UserId, venue.Id);
+            throw new InvalidOperationException("The venue was modified by another user. Please refresh and try again.");
+        }
         
         return true;
     }
@@ -89,7 +105,9 @@ public class VenueService(IVenueRepository venueRepository) : IVenueService
         // Note: Optional check if events exist before deleting could be added here
         
         await venueRepository.DeleteAsync(venue);
-        
+
+        Log.Information("Deleted venue {VenueId} with name '{VenueName}'", venue.Id, venue.Name);
+
         return true;
     }
 }

@@ -35,4 +35,5 @@ public class EventCreateViewModel
     public EventStatus Status { get; set; } = EventStatus.Draft;
 
     public List<TicketTypeCreateViewModel> TicketTypes { get; set; } = [];
+
 }

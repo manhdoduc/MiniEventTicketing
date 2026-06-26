@@ -43,6 +43,8 @@ public class EventViewModel
 
     // Ticket types
     public IEnumerable<TicketTypeViewModel> TicketTypes { get; set; } = [];
+
+    public byte[] RowVersion { get; set; } = [];
 }
 
 public class TicketTypeViewModel

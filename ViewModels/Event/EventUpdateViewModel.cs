@@ -35,4 +35,7 @@ public class EventUpdateViewModel
 
     [Display(Name = "Trạng thái")]
     public EventStatus Status { get; set; }
+
+    public byte[] RowVersion { get; set; } = [];
+
 }

@@ -3,9 +3,9 @@ using System.Net.Sockets;
 
 namespace MiniEventTicketing.Models;
 
-public class Event
+public class Event : BaseEntity
 {
-    public Guid Id { get; set; }
+
     public string EventCode { get; set; } = null!;  // EVT-2024-001
     public string Title { get; set; } = null!;
     public string? Description { get; set; }

@@ -59,3 +59,4 @@ public class BookingItemConfiguration : IEntityTypeConfiguration<BookingItem>
                .OnDelete(DeleteBehavior.Restrict);
     }
 }
+

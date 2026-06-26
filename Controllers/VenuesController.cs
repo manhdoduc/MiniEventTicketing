@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using MiniEventTicketing.Interfaces;
 using MiniEventTicketing.ViewModels.Venue;
+using Microsoft.AspNetCore.Authorization;
+using MiniEventTicketing.Enums;
 
 namespace MiniEventTicketing.Controllers;
 
@@ -25,6 +27,7 @@ public class VenuesController(IVenueService venueService) : Controller
     }
 
     // GET: Venues/Create
+    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
     public IActionResult Create()
     {
         return View();
@@ -33,6 +36,7 @@ public class VenuesController(IVenueService venueService) : Controller
     // POST: Venues/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
     public async Task<IActionResult> Create(VenueCreateViewModel model)
     {
         if (ModelState.IsValid)
@@ -44,6 +48,7 @@ public class VenuesController(IVenueService venueService) : Controller
     }
 
     // GET: Venues/Edit/5
+    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
     public async Task<IActionResult> Edit(Guid? id)
     {
         if (id == null) return NotFound();
@@ -59,7 +64,8 @@ public class VenuesController(IVenueService venueService) : Controller
             City = venue.City,
             Capacity = venue.Capacity,
             TotalSeats = venue.TotalSeats,
-            Description = venue.Description
+            Description = venue.Description,
+            RowVersion = venue.RowVersion
         };
 
         return View(model);
@@ -68,21 +74,30 @@ public class VenuesController(IVenueService venueService) : Controller
     // POST: Venues/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
     public async Task<IActionResult> Edit(Guid id, VenueUpdateViewModel model)
     {
         if (id != model.Id) return NotFound();
 
         if (ModelState.IsValid)
         {
-            var result = await venueService.UpdateAsync(model);
-            if (!result) return NotFound();
-            
-            return RedirectToAction(nameof(Index));
+            try
+            {
+                var result = await venueService.UpdateAsync(model);
+                if (!result) return NotFound();
+                
+                return RedirectToAction(nameof(Index));
+            }
+            catch (InvalidOperationException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+            }
         }
         return View(model);
     }
 
     // GET: Venues/Delete/5
+    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
     public async Task<IActionResult> Delete(Guid? id)
     {
         if (id == null) return NotFound();
@@ -96,6 +111,7 @@ public class VenuesController(IVenueService venueService) : Controller
     // POST: Venues/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
     public async Task<IActionResult> DeleteConfirmed(Guid id)
     {
         var result = await venueService.DeleteAsync(id);

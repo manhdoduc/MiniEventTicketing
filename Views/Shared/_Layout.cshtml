@@ -49,7 +49,28 @@
                             🩺 DataHealth
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" asp-controller="Trash" asp-action="Index">
+                            🗑️ Thùng rác
+                        </a>
+                    </li>
                 </ul>
+                
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <ul class="navbar-nav ms-auto gap-2 align-items-center">
+                        <li class="nav-item text-white me-3">
+                            Xin chào, <strong>@User.Identity.Name</strong>
+                        </li>
+                        <li class="nav-item">
+                            <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-outline-light btn-sm fw-bold">
+                                    🚪 Đăng xuất
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                }
             </div>
         </div>
     </nav>

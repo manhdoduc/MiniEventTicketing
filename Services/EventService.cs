@@ -3,6 +3,7 @@ using MiniEventTicketing.Interfaces;
 using MiniEventTicketing.Models;
 using MiniEventTicketing.Options;
 using MiniEventTicketing.ViewModels.Event;
+using Serilog;
 
 namespace MiniEventTicketing.Services;
 
@@ -45,8 +46,9 @@ public class EventService(IEventRepository eventRepository, ICurrentUserService 
                 AvailableSeats = t.TotalSeats // Khởi tạo số ghế khả dụng bằng tổng số ghế
             }).ToList() ?? new List<TicketType>()
         };
-
         await eventRepository.AddAsync(eventEntity);
+
+        Log.Information("User {UserId} created event {EventId} with title '{EventTitle}'", currentUser.UserId, eventEntity.Id, eventEntity.Title);
 
         // Fetch lại với relations để trả về ViewModel đầy đủ
         var created = await eventRepository.GetByIdAsync(eventEntity.Id);
@@ -66,8 +68,19 @@ public class EventService(IEventRepository eventRepository, ICurrentUserService 
         eventEntity.StartDate = model.StartDate;
         eventEntity.EndDate = model.EndDate;
         eventEntity.Status = model.Status;
+        eventEntity.RowVersion = model.RowVersion;
 
-        await eventRepository.UpdateAsync(eventEntity);
+        try
+        {
+            await eventRepository.UpdateAsync(eventEntity);
+            Log.Information("User {UserId} updated event {EventId} with title '{EventTitle}'", currentUser.UserId, eventEntity.Id, eventEntity.Title);
+        }
+        catch (Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException)
+        {
+            Log.Warning("User {UserId} attempted to update event {EventId} but it was modified by another user.", currentUser.UserId, eventEntity.Id);
+            throw new InvalidOperationException("The event was modified by another user. Please refresh and try again.");
+        }
+        
         return true;
     }
 
@@ -77,6 +90,7 @@ public class EventService(IEventRepository eventRepository, ICurrentUserService 
         if (eventEntity == null) return false;
 
         await eventRepository.DeleteAsync(eventEntity);
+        Log.Information("User {UserId} deleted event {EventId} with title '{EventTitle}'", currentUser.UserId, eventEntity.Id, eventEntity.Title);
         return true;
     }
 
@@ -102,6 +116,7 @@ public class EventService(IEventRepository eventRepository, ICurrentUserService 
         VenueName = e.Venue?.Name ?? string.Empty,
         VenueCity = e.Venue?.City ?? string.Empty,
         OrganizerName = e.Organizer?.FullName ?? string.Empty,
+        RowVersion = e.RowVersion,
         TicketTypes = e.TicketTypes.Select(t => new TicketTypeViewModel
         {
             Id             = t.Id,

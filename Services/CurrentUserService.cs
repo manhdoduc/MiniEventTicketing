@@ -5,10 +5,6 @@ namespace MiniEventTicketing.Services;
 
 public class CurrentUserServices(IHttpContextAccessor httpContextAccessor) : ICurrentUserService
 {
-    // ── DEMO FALLBACK (xóa khi làm login thật) ────────────────────────────────
-
-    private static readonly Guid DemoUserId = Guid.Parse("3BA43D62-5360-4A30-A29A-D3F2BB371CC2");
-
     public Guid UserId
     {
         get
@@ -16,8 +12,8 @@ public class CurrentUserServices(IHttpContextAccessor httpContextAccessor) : ICu
             var parsed = Guid.TryParse(
                 httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value,
                 out var id);
-            // Nếu chưa đăng nhập → dùng DemoUserId để test
-            return parsed && id != Guid.Empty ? id : DemoUserId;
+
+            return parsed ? id : Guid.Empty;
         }
     }
 
