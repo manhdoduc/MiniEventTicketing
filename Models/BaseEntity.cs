@@ -1,8 +1,9 @@
 using System.ComponentModel.DataAnnotations;
+using MiniEventTicketing.Models.Interfaces;
 
 namespace MiniEventTicketing.Models;
 
-public abstract class BaseEntity
+public abstract class BaseEntity : IEntity<Guid>, ICreationAudited, IModificationAudited, ISoftDelete
 {
     public Guid Id { get; set; }
     

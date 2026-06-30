@@ -27,46 +27,125 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
     public DbSet<TicketType> TicketTypes => Set<TicketType>();
     public DbSet<Booking> Bookings => Set<Booking>();
     public DbSet<BookingItem> BookingItems => Set<BookingItem>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     public override int SaveChanges()
     {
         UpdateAuditFields();
+        ProcessAuditLogs();
         return base.SaveChanges();
     }
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         UpdateAuditFields();
+        ProcessAuditLogs();
         return await base.SaveChangesAsync(cancellationToken);
+    }
+
+    private void ProcessAuditLogs()
+    {
+        ChangeTracker.DetectChanges();
+        var auditEntries = new List<AuditEntry>();
+        var userId = _currentUserService.UserId == Guid.Empty ? null : (Guid?)_currentUserService.UserId;
+
+        foreach (var entry in ChangeTracker.Entries())
+        {
+            // bỏ qua các entity là AuditLog hoặc không thay đổi
+            if (entry.Entity is AuditLog || entry.State == EntityState.Detached || entry.State == EntityState.Unchanged)
+                continue;
+
+            var auditEntry = new AuditEntry(entry)
+            {
+                TableName = entry.Metadata.GetTableName() ?? entry.Entity.GetType().Name,
+                UserId = userId
+            };
+
+            foreach (var property in entry.Properties)
+            {
+                // bỏ qua các property tạm thời
+                if (property.IsTemporary) continue;
+
+                string propertyName = property.Metadata.Name;
+                if (property.Metadata.IsPrimaryKey())
+                {
+                    auditEntry.KeyValues[propertyName] = property.CurrentValue;
+                }
+
+                switch (entry.State)
+                {
+                    case EntityState.Added:
+                        auditEntry.AuditType = MiniEventTicketing.Enums.AuditTypes.Created;
+                        auditEntry.NewValues[propertyName] = property.CurrentValue;
+                        break;
+
+                    case EntityState.Deleted:
+                        auditEntry.AuditType = MiniEventTicketing.Enums.AuditTypes.Deleted;
+                        auditEntry.OldValues[propertyName] = property.OriginalValue;
+                        break;
+
+                    case EntityState.Modified:
+                        if (property.IsModified)
+                        {
+                            auditEntry.ChangedColumns.Add(propertyName);
+                            auditEntry.AuditType = MiniEventTicketing.Enums.AuditTypes.Updated;
+                            if (propertyName == "IsDeleted" && property.CurrentValue is bool b && b)
+                            {
+                                auditEntry.AuditType = MiniEventTicketing.Enums.AuditTypes.Deleted;
+                            }
+                            auditEntry.OldValues[propertyName] = property.OriginalValue;
+                            auditEntry.NewValues[propertyName] = property.CurrentValue;
+                        }
+                        break;
+                }
+            }
+            auditEntries.Add(auditEntry);
+        }
+
+        foreach (var auditEntry in auditEntries)
+        {
+            AuditLogs.Add(auditEntry.ToAuditLog());
+        }
     }
 
     private void UpdateAuditFields()
     {
-        var entries = ChangeTracker.Entries<BaseEntity>();
+        var entries = ChangeTracker.Entries();
         foreach (var entry in entries)
         {
-            switch (entry.State)
+            if (entry.Entity is Models.Interfaces.ICreationAudited creationAudited)
             {
-                case EntityState.Added:
-                    entry.Entity.CreatedAt = DateTime.UtcNow;
+                if (entry.State == EntityState.Added)
+                {
+                    creationAudited.CreatedAt = DateTime.UtcNow;
                     if (_currentUserService.UserId != Guid.Empty)
-                        entry.Entity.CreatedBy = _currentUserService.UserId;
-                    break;
-                case EntityState.Modified:
-                    entry.Entity.UpdatedAt = DateTime.UtcNow;
+                        creationAudited.CreatedBy = _currentUserService.UserId;
+                }
+            }
+            
+            if (entry.Entity is Models.Interfaces.IModificationAudited modificationAudited)
+            {
+                if (entry.State == EntityState.Modified)
+                {
+                    modificationAudited.UpdatedAt = DateTime.UtcNow;
                     if (_currentUserService.UserId != Guid.Empty)
-                        entry.Entity.UpdatedBy = _currentUserService.UserId;
-                    break;
-                case EntityState.Deleted:
-                    if (!entry.Entity.IsDeleted) // intercept soft delete
+                        modificationAudited.UpdatedBy = _currentUserService.UserId;
+                }
+            }
+            
+            if (entry.Entity is Models.Interfaces.ISoftDelete softDelete)
+            {
+                if (entry.State == EntityState.Deleted)
+                {
+                    if (!softDelete.IsDeleted) // intercept soft delete
                     {
                         entry.State = EntityState.Modified;
-                        entry.Entity.IsDeleted = true;
-                        entry.Entity.DeletedAt = DateTime.UtcNow;
+                        softDelete.IsDeleted = true;
+                        softDelete.DeletedAt = DateTime.UtcNow;
                         if (_currentUserService.UserId != Guid.Empty)
-                            entry.Entity.DeletedBy = _currentUserService.UserId;
+                            softDelete.DeletedBy = _currentUserService.UserId;
                     }
-                    break;
+                }
             }
         }
     }
@@ -86,8 +165,5 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
         builder.Entity<TicketType>().HasQueryFilter(e => !e.IsDeleted);
         builder.Entity<Booking>().HasQueryFilter(e => !e.IsDeleted);
         builder.Entity<BookingItem>().HasQueryFilter(e => !e.IsDeleted);
-
-        //builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
-        // This will automatically apply all configurations in the assembly, but we are applying them manually above for clarity.
     }
 }
