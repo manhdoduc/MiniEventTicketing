@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MiniEventTicketing")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f8aa87c8baa8c557999538ef41088d80983f0a3a")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+98e9f4779a4512f279b2ee65828c21e60369ef27")]
 [assembly: System.Reflection.AssemblyProductAttribute("MiniEventTicketing")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MiniEventTicketing")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

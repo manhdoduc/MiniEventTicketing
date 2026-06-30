@@ -1,0 +1,89 @@
+@using MiniEventTicketing.Enums
+@model MiniEventTicketing.ViewModels.AuditLog.AuditLogViewModel
+
+@{
+    ViewData["Title"] = "Audit Log Details";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Audit Log Details</h2>
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">General Info</h5>
+            </div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item">
+                    <strong>Action:</strong> 
+                    @if (Model.Type == AuditTypes.Created)
+                    {
+                        <span class="badge bg-success ms-2">Created</span>
+                    }
+                    else if (Model.Type == AuditTypes.Updated)
+                    {
+                        <span class="badge bg-warning text-dark ms-2">Updated</span>
+                    }
+                    else if (Model.Type == AuditTypes.Deleted)
+                    {
+                        <span class="badge bg-danger ms-2">Deleted (Hard)</span>
+                    }
+                    else if (Model.Type == AuditTypes.DeletedSoft)
+                    {
+                        <span class="badge bg-secondary ms-2">Deleted (Soft)</span>
+                    }
+                    else if (Model.Type == AuditTypes.Restored)
+                    {
+                        <span class="badge bg-info text-dark ms-2">Restored</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary ms-2">@Model.Type</span>
+                    }
+                </li>
+                <li class="list-group-item">
+                    <strong>Table Name:</strong> <span class="text-monospace">@Model.TableName</span>
+                </li>
+                <li class="list-group-item">
+                    <strong>Date:</strong> @Model.CreatedAt.ToLocalTime().ToString("g")
+                </li>
+                <li class="list-group-item">
+                    <strong>User:</strong> @Model.CreatedByName
+                </li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Data Changes</h5>
+            </div>
+            <div class="card-body">
+                <h6>Primary Key</h6>
+                <pre class="bg-light p-3 rounded border"><code>@Model.PrimaryKey</code></pre>
+                
+                @if (!string.IsNullOrEmpty(Model.AffectedColumns))
+                {
+                    <h6 class="mt-4">Affected Columns</h6>
+                    <pre class="bg-light p-3 rounded border"><code>@Model.AffectedColumns</code></pre>
+                }
+
+                @if (!string.IsNullOrEmpty(Model.OldValues))
+                {
+                    <h6 class="mt-4 text-danger">Old Values</h6>
+                    <pre class="bg-light p-3 rounded border border-danger border-opacity-25 text-danger"><code>@Model.OldValues</code></pre>
+                }
+
+                @if (!string.IsNullOrEmpty(Model.NewValues))
+                {
+                    <h6 class="mt-4 text-success">New Values</h6>
+                    <pre class="bg-light p-3 rounded border border-success border-opacity-25 text-success"><code>@Model.NewValues</code></pre>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -2,10 +2,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using MiniEventTicketing.Data.Configurations;
+using MiniEventTicketing.Enums;
+using MiniEventTicketing.Interfaces;
 using MiniEventTicketing.Models;
 using System.Reflection.Emit;
-
-using MiniEventTicketing.Interfaces;
 
 namespace MiniEventTicketing.Data;
 
@@ -88,17 +88,26 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
                         if (property.IsModified)
                         {
                             auditEntry.ChangedColumns.Add(propertyName);
-                            auditEntry.AuditType = MiniEventTicketing.Enums.AuditTypes.Updated;
-                            if (propertyName == "IsDeleted" && property.CurrentValue is bool b && b)
-                            {
-                                auditEntry.AuditType = MiniEventTicketing.Enums.AuditTypes.Deleted;
-                            }
                             auditEntry.OldValues[propertyName] = property.OriginalValue;
                             auditEntry.NewValues[propertyName] = property.CurrentValue;
                         }
                         break;
                 }
             }
+
+            if (entry.State == EntityState.Modified)
+            {
+                if (auditEntry.ChangedColumns.Contains("IsDeleted"))
+                {
+                    var isDeletedNow = auditEntry.NewValues.ContainsKey("IsDeleted") && auditEntry.NewValues["IsDeleted"] is bool b && b;
+                    auditEntry.AuditType = isDeletedNow ? AuditTypes.DeletedSoft : AuditTypes.Restored;
+                }
+                else
+                {
+                    auditEntry.AuditType = AuditTypes.Updated;
+                }
+            }
+
             auditEntries.Add(auditEntry);
         }
 

@@ -4,5 +4,7 @@ public enum AuditTypes
 {
     Created,
     Updated,
-    Deleted
+    Deleted,
+    Restored,
+    DeletedSoft
 }

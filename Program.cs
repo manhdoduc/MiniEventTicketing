@@ -61,6 +61,8 @@ try
     builder.Services.AddScoped<IBookingService, BookingService>();
     builder.Services.AddScoped<ITrashRepository, TrashRepository>();
     builder.Services.AddScoped<ITrashService, TrashService>();
+    builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+    builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 
     // Configure Identity
     builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>()

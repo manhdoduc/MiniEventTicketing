@@ -1,0 +1,27 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using MiniEventTicketing.Enums;
+using MiniEventTicketing.Interfaces;
+using MiniEventTicketing.ViewModels.AuditLog;
+
+namespace MiniEventTicketing.Controllers;
+
+[Authorize(Roles = RoleNames.Administrator)]
+public class AuditLogsController(IAuditLogService auditLogService) : Controller
+{
+    public async Task<IActionResult> Index(AuditLogFilterViewModel filter)
+    {
+        var logs = await auditLogService.GetFilteredAsync(filter.Type, filter.FromDate, filter.ToDate);
+        filter.Logs = logs;
+        
+        return View(filter);
+    }
+
+    public async Task<IActionResult> Details(Guid id)
+    {
+        var log = await auditLogService.GetByIdAsync(id);
+        if (log == null) return NotFound();
+
+        return View(log);
+    }
+}
