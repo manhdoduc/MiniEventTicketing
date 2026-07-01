@@ -23,6 +23,14 @@ build_property._RazorSourceGeneratorDebug =
 build_property.EffectiveAnalysisLevelStyle = 8.0
 build_property.EnableCodeStyleSeverity = 
 
+[C:/Users/domanh/source/repos/Mini Event Ticketing/Mini Event Ticketing/Views/ApiEvent/EventDetail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXBpRXZlbnRcRXZlbnREZXRhaWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/domanh/source/repos/Mini Event Ticketing/Mini Event Ticketing/Views/ApiHealth/HealthDetail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXBpSGVhbHRoXEhlYWx0aERldGFpbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/domanh/source/repos/Mini Event Ticketing/Mini Event Ticketing/Views/AuditLogs/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXVkaXRMb2dzXERldGFpbHMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
@@ -87,8 +95,20 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRXZlbnRzXFNlYXJjaC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/domanh/source/repos/Mini Event Ticketing/Mini Event Ticketing/Views/Home/Error.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxFcnJvci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/domanh/source/repos/Mini Event Ticketing/Mini Event Ticketing/Views/Home/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/domanh/source/repos/Mini Event Ticketing/Mini Event Ticketing/Views/Home/ProblemDetails.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcm9ibGVtRGV0YWlscy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/domanh/source/repos/Mini Event Ticketing/Mini Event Ticketing/Views/Home/StatusCode.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxTdGF0dXNDb2RlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/domanh/source/repos/Mini Event Ticketing/Mini Event Ticketing/Views/Shared/_Layout.cshtml]

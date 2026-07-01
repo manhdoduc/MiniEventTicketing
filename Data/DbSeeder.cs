@@ -53,7 +53,7 @@ public static class DbSeeder
 
         foreach (var (user, role) in usersToSeed)
         {
-            if (await userManager.FindByEmailAsync(user.Email) == null)
+            if (await userManager.FindByEmailAsync(user.Email!) == null)
             {
                 var result = await userManager.CreateAsync(user, "Password123!");
                 if (result.Succeeded)

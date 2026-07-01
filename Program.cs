@@ -1,7 +1,9 @@
 using FluentValidation;
 using FluentValidation.AspNetCore;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using MiniEventTicketing.Data;
 using MiniEventTicketing.Interfaces;
 using MiniEventTicketing.Models;
@@ -76,10 +78,27 @@ try
         options.LogoutPath = "/Auth/Logout";
     });
 
+
+
     // Add HttpContextAccessor and Auth/User Services
     builder.Services.AddHttpContextAccessor();
     builder.Services.AddScoped<ICurrentUserService, CurrentUserServices>();
     builder.Services.AddScoped<IAuthService, AuthService>();
+
+    builder.Services.AddProblemDetails(options =>
+    {
+        options.CustomizeProblemDetails = context =>
+        {
+            context.ProblemDetails.Extensions["traceId"] =
+                context.HttpContext.TraceIdentifier;
+            context.ProblemDetails.Extensions["timestamp"] =
+                DateTimeOffset.UtcNow;
+        };
+    });
+
+    builder.Services.AddHealthChecks()
+    .AddCheck("self", () => HealthCheckResult.Healthy("Application is running."), tags: new[] { "live" })
+    .AddDbContextCheck<ApplicationDbContext>("database", tags: new[] { "ready" });
 
     var app = builder.Build();
 
@@ -112,6 +131,49 @@ try
     });
 
 
+    // Shared custom ResponseWriter: serialize chi tiết từng check + overall status
+    static Task WriteHealthResponse(HttpContext ctx, HealthReport report)
+    {
+        ctx.Response.ContentType = "application/json; charset=utf-8";
+
+        var result = new
+        {
+            overallStatus = report.Status.ToString(),
+            totalDuration = report.TotalDuration.TotalMilliseconds,
+            timestamp     = DateTimeOffset.UtcNow,
+            checks = report.Entries.Select(e => new
+            {
+                check       = e.Key,
+                status      = e.Value.Status.ToString(),
+                description = e.Value.Description ?? string.Empty,
+                duration    = e.Value.Duration.TotalMilliseconds,
+                exception   = e.Value.Exception?.Message,
+                tags        = e.Value.Tags
+            })
+        };
+
+        var json = System.Text.Json.JsonSerializer.Serialize(result, new System.Text.Json.JsonSerializerOptions
+        {
+            WriteIndented = true,
+            PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase,
+            DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+        });
+
+        return ctx.Response.WriteAsync(json);
+    }
+
+    app.MapHealthChecks("/health/live", new HealthCheckOptions
+    {
+        Predicate       = check => check.Tags.Contains("live"),
+        ResponseWriter  = WriteHealthResponse
+    });
+
+    app.MapHealthChecks("/health/ready", new HealthCheckOptions
+    {
+        Predicate      = check => check.Tags.Contains("ready"),
+        ResponseWriter = WriteHealthResponse
+    });
+
     // Đảm bảo Database đã được migrate trước
     using (var scope = app.Services.CreateScope())
     {
@@ -134,6 +196,13 @@ try
         app.UseExceptionHandler("/Home/Error");
         app.UseHsts();
     }
+
+    // Chỉ bắt lỗi status code cho MVC routes, không redirect /api/... sang trang HTML
+    app.UseWhen(
+        ctx => !ctx.Request.Path.StartsWithSegments("/api"),
+        branch => branch.UseStatusCodePagesWithReExecute("/Home/StatusCode", "?code={0}")
+    );
+
 
     app.UseHttpsRedirection();
     app.UseStaticFiles();

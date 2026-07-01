@@ -1,0 +1,225 @@
+@{
+    bool isError    = ViewBag.IsError == true;
+    int statusCode  = ViewBag.StatusCode ?? 200;
+    string jsonText = ViewBag.JsonPayload ?? "{}";
+
+    ViewData["Title"] = isError ? $"{statusCode} — Event Not Found" : $"{statusCode} — Event Detail";
+
+    string badgeColor  = isError ? "#ff4757" : "#2ed573";
+    string badgeBg     = isError ? "rgba(255,71,87,0.15)"  : "rgba(46,213,115,0.15)";
+    string badgeBorder = isError ? "rgba(255,71,87,0.35)"  : "rgba(46,213,115,0.35)";
+}
+
+<style>
+    .api-page {
+        max-width: 860px;
+        margin: 2.5rem auto;
+        padding: 0 1.5rem;
+    }
+
+    /* URL bar */
+    .api-urlbar {
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 12px;
+        padding: 0.9rem 1.4rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        backdrop-filter: blur(8px);
+    }
+    .api-method {
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 1px;
+        color: #a29bfe;
+        background: rgba(162,155,254,0.12);
+        padding: 0.25rem 0.65rem;
+        border-radius: 6px;
+        border: 1px solid rgba(162,155,254,0.25);
+        flex-shrink: 0;
+    }
+    .api-url {
+        color: #000000;
+        font-family: 'Consolas', monospace;
+        font-size: 0.95rem;
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .api-status-badge {
+        font-weight: 700;
+        font-size: 0.85rem;
+        padding: 0.25rem 0.8rem;
+        border-radius: 20px;
+        flex-shrink: 0;
+        color: @badgeColor;
+        background: @badgeBg;
+        border: 1px solid @badgeBorder;
+    }
+
+    /* Main card */
+    .api-card {
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+        animation: slideUp 0.45s cubic-bezier(0.2,0.8,0.2,1) forwards;
+    }
+
+    /* macOS title bar */
+    .api-card-header {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        padding: 1.1rem 1.6rem;
+        background: rgba(0,0,0,0.2);
+        border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+    .dot-red    { background: #ff5f57; }
+    .dot-yellow { background: #febc2e; }
+    .dot-green  { background: #28c840; }
+    .api-card-header .card-label {
+        margin-left: auto;
+        font-size: 0.8rem;
+        color: #636e72;
+        font-family: 'Consolas', monospace;
+    }
+
+    /* JSON viewer */
+    .api-json-wrap {
+        position: relative;
+        background: #1a1b26;
+        overflow-x: auto;
+    }
+    .api-json-wrap pre {
+        margin: 0;
+        padding: 2rem;
+        font-family: 'Consolas', 'JetBrains Mono', monospace;
+        font-size: 0.92rem;
+        line-height: 1.75;
+        color: #c0caf5;
+        white-space: pre;
+    }
+
+    /* JSON syntax colors */
+    .json-key    { color: #7aa2f7; }
+    .json-str    { color: #9ece6a; }
+    .json-num    { color: #ff9e64; }
+    .json-bool   { color: #bb9af7; }
+    .json-null   { color: #565f89; }
+
+    /* Copy button */
+    .btn-copy {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.15);
+        color: #a0a8b8;
+        font-size: 0.8rem;
+        padding: 0.35rem 0.9rem;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .btn-copy:hover  { background: rgba(255,255,255,0.14); color: #fff; }
+    .btn-copy.copied { color: #2ed573; border-color: #2ed573; }
+
+    /* Footer */
+    .api-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.9rem 1.6rem;
+        background: rgba(0,0,0,0.15);
+        border-top: 1px solid rgba(255,255,255,0.06);
+        font-size: 0.82rem;
+        color: #636e72;
+        font-family: 'Consolas', monospace;
+    }
+
+    @@keyframes slideUp {
+        from { opacity: 0; transform: translateY(24px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<div class="api-page">
+
+    <div class="api-urlbar">
+        <span class="api-method">GET</span>
+        <span class="api-url">@Context.Request.Path@Context.Request.QueryString</span>
+        <span class="api-status-badge">@statusCode @(isError ? "Not Found" : "OK")</span>
+    </div>
+
+    <div class="api-card">
+
+        <div class="api-card-header">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-yellow"></span>
+            <span class="dot dot-green"></span>
+            <span class="card-label">application/problem+json &nbsp;&#8226;&nbsp; Response Body</span>
+        </div>
+
+        <div class="api-json-wrap">
+            <button class="btn-copy" id="btnCopy" onclick="copyJson()">Copy</button>
+            <pre id="jsonOutput"></pre>
+        </div>
+
+        <div class="api-footer">
+            <span>Content-Type: application/problem+json; charset=utf-8</span>
+            <span>@DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")</span>
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        const raw = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(jsonText));
+
+        function highlight(json) {
+            return json
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(
+                    /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+                    function (match) {
+                        let cls = 'json-num';
+                        if (/^"/.test(match)) {
+                            cls = /:$/.test(match) ? 'json-key' : 'json-str';
+                        } else if (/true|false/.test(match)) {
+                            cls = 'json-bool';
+                        } else if (/null/.test(match)) {
+                            cls = 'json-null';
+                        }
+                        return '<span class="' + cls + '">' + match + '</span>';
+                    }
+                );
+        }
+
+        document.getElementById('jsonOutput').innerHTML = highlight(raw);
+
+        function copyJson() {
+            navigator.clipboard.writeText(raw).then(() => {
+                const btn = document.getElementById('btnCopy');
+                btn.textContent = '✓ Copied';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = 'Copy';
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+    </script>
+}

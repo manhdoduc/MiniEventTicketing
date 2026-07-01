@@ -1,0 +1,96 @@
+@model Microsoft.AspNetCore.Mvc.ProblemDetails
+
+@{
+    ViewData["Title"] = $"{Model.Status} — {Model.Title}";
+}
+
+<style>
+    .err-page {
+        min-height: 60vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+    }
+    .err-card {
+        text-align: center;
+        max-width: 480px;
+        width: 100%;
+        animation: fadeUp 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+    .err-code {
+        font-size: 6rem;
+        font-weight: 900;
+        line-height: 1;
+        background: linear-gradient(135deg, #ff4757, #ff6b81);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+    }
+    .err-title {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #f1f2f6;
+        margin-bottom: 0.75rem;
+    }
+    .err-detail {
+        font-size: 0.95rem;
+        color: #a0a8b8;
+        line-height: 1.6;
+        margin-bottom: 2.5rem;
+    }
+    .err-divider {
+        width: 48px;
+        height: 3px;
+        background: linear-gradient(90deg, #ff4757, #ff6b81);
+        border-radius: 2px;
+        margin: 1rem auto;
+    }
+    .btn-home {
+        display: inline-block;
+        background: linear-gradient(135deg, #3742fa, #5352ed);
+        color: white;
+        padding: 0.75rem 2rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(55, 66, 250, 0.3);
+    }
+    .btn-home:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(55, 66, 250, 0.4);
+        color: white;
+    }
+
+    @@keyframes fadeUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<div class="err-page">
+    <div class="err-card">
+
+        @if (Model.Status.HasValue)
+        {
+            <div class="err-code">@Model.Status</div>
+        }
+
+        <div class="err-divider"></div>
+
+        <h1 class="err-title">@Model.Title</h1>
+
+        @if (!string.IsNullOrEmpty(Model.Detail))
+        {
+            <p class="err-detail">@Model.Detail</p>
+        }
+
+        <a asp-controller="Home" asp-action="Index" class="btn-home">
+            Quay về trang chủ
+        </a>
+
+    </div>
+</div>

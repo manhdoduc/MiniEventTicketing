@@ -1,0 +1,113 @@
+@{
+    ViewData["Title"] = "Lỗi";
+    var code = (int)ViewBag.StatusCode;
+    
+    string title = "Đã xảy ra lỗi";
+    string desc = "Có vẻ như đã có lỗi xảy ra.";
+    string icon = "🚧";
+    string color = "#ffa502";
+    
+    if (code == 404) {
+        title = "Không tìm thấy trang";
+        desc = "Trang bạn đang tìm kiếm không tồn tại hoặc đã bị di dời.";
+        icon = "🔍";
+        color = "#1e90ff";
+    } else if (code == 403) {
+        title = "Không có quyền truy cập";
+        desc = "Bạn không có đủ quyền hạn để xem trang này.";
+        icon = "⛔";
+        color = "#ff4757";
+    } else if (code == 401) {
+        title = "Yêu cầu đăng nhập";
+        desc = "Vui lòng đăng nhập để tiếp tục thao tác.";
+        icon = "🔒";
+        color = "#2ed573";
+    }
+}
+
+<style>
+    .status-container {
+        min-height: 60vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+    }
+    .status-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 24px;
+        padding: 4rem 3rem;
+        text-align: center;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        max-width: 550px;
+        width: 100%;
+        animation: floatIn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+    .status-code {
+        font-size: 6rem;
+        font-weight: 900;
+        line-height: 1;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, @color, #ffffff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0px 10px 20px rgba(0,0,0,0.1);
+    }
+    .status-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        display: inline-block;
+        animation: hoverIcon 3s infinite ease-in-out;
+    }
+    .status-title {
+        font-weight: 700;
+        font-size: 1.8rem;
+        color: #f1f2f6;
+        margin-bottom: 1rem;
+    }
+    .status-desc {
+        color: #a4b0be;
+        font-size: 1.1rem;
+        margin-bottom: 2.5rem;
+        line-height: 1.6;
+    }
+    .btn-home {
+        background: linear-gradient(135deg, #3742fa, #5352ed);
+        border: none;
+        padding: 0.9rem 2.5rem;
+        border-radius: 50px;
+        color: white;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-home:hover {
+        transform: translateY(-3px) scale(1.02);
+        box-shadow: 0 12px 24px rgba(55, 66, 250, 0.3);
+        color: white;
+    }
+    @@keyframes floatIn {
+        from { opacity: 0; transform: scale(0.9) translateY(40px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @@keyframes hoverIcon {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+</style>
+
+<div class="status-container">
+    <div class="status-card">
+        <div class="status-icon">@icon</div>
+        <div class="status-code">@code</div>
+        <h2 class="status-title">@title</h2>
+        <p class="status-desc">@desc</p>
+        <a asp-controller="Home" asp-action="Index" class="btn-home">
+            Quay Về Trang Chủ
+        </a>
+    </div>
+</div>

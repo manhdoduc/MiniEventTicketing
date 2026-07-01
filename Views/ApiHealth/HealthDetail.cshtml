@@ -1,0 +1,270 @@
+@using System.Collections.Generic
+@{
+    bool   isHealthy     = ViewBag.IsHealthy == true;
+    string overallStatus = ViewBag.OverallStatus ?? "Unknown";
+    string endpoint      = ViewBag.Endpoint ?? Context.Request.Path.Value ?? "/health";
+    double totalMs       = ViewBag.TotalDuration ?? 0.0;
+    string jsonPayload   = ViewBag.JsonPayload as string ?? "{}";
+
+    ViewData["Title"] = $"Health — {overallStatus}";
+
+    string accentColor = isHealthy ? "#2ed573" : "#ff4757";
+    string accentBg    = isHealthy ? "rgba(46,213,115,0.12)"  : "rgba(255,71,87,0.12)";
+    string accentBord  = isHealthy ? "rgba(46,213,115,0.3)"   : "rgba(255,71,87,0.3)";
+
+    var checks = (ViewBag.Checks as IEnumerable<dynamic>) ?? Enumerable.Empty<dynamic>();
+}
+
+<style>
+    .h-page {
+        max-width: 780px;
+        margin: 2.5rem auto;
+        padding: 0 1.5rem;
+        font-family: 'Inter', sans-serif;
+    }
+
+    /* Nav tabs */
+    .h-nav { display: flex; gap: 0.6rem; margin-bottom: 1.5rem; }
+    .h-nav a {
+        font-size: 0.83rem;
+        font-family: 'Consolas', monospace;
+        padding: 0.35rem 1rem;
+        border-radius: 20px;
+        border: 1px solid rgba(255,255,255,0.12);
+        color: #a0a8b8;
+        text-decoration: none;
+        transition: all 0.2s;
+        background: rgba(255,255,255,0.03);
+    }
+    .h-nav a:hover, .h-nav a.active {
+        border-color: #a29bfe;
+        color: #a29bfe;
+        background: rgba(162,155,254,0.09);
+    }
+
+    /* Overall banner */
+    .h-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.1rem 1.6rem;
+        border-radius: 14px;
+        border: 1px solid @accentBord;
+        background: @accentBg;
+        margin-bottom: 1.5rem;
+        animation: fadeUp 0.4s ease forwards;
+    }
+    .h-banner-left { display: flex; align-items: center; gap: 0.8rem; }
+    .h-pulse {
+        width: 13px; height: 13px;
+        border-radius: 50%;
+        background: @accentColor;
+        animation: pulse 1.8s infinite ease-in-out;
+    }
+    .h-overall-label { font-size: 1.05rem; font-weight: 700; color: @accentColor; }
+    .h-overall-sub   { font-size: 0.78rem; color: #636e72; font-family: 'Consolas', monospace; }
+    .h-duration-badge {
+        font-size: 0.78rem;
+        font-family: 'Consolas', monospace;
+        color: #a0a8b8;
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 20px;
+        padding: 0.25rem 0.75rem;
+    }
+
+    /* Check cards */
+    .h-checks { display: flex; flex-direction: column; gap: 0.85rem; }
+    .h-check-card {
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 14px;
+        padding: 1.25rem 1.5rem;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 1.2rem;
+        animation: fadeUp 0.45s ease forwards;
+        transition: border-color 0.2s;
+    }
+    .h-check-card:hover { border-color: rgba(255,255,255,0.16); }
+    .h-dot {
+        width: 10px; height: 10px;
+        border-radius: 50%; flex-shrink: 0;
+    }
+    .h-dot.healthy   { background: #2ed573; box-shadow: 0 0 6px rgba(46,213,115,0.5); }
+    .h-dot.unhealthy { background: #ff4757; box-shadow: 0 0 6px rgba(255,71,87,0.5); }
+    .h-check-body  { min-width: 0; }
+    .h-check-name  { font-weight: 600; font-size: 0.95rem; color: #000000; margin-bottom: 0.2rem; }
+    .h-check-desc  { font-size: 0.82rem; color: #a0a8b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .h-check-meta  { display: flex; flex-direction: column; align-items: flex-end; gap: 0.35rem; flex-shrink: 0; }
+    .h-status-pill {
+        font-size: 0.75rem; font-weight: 700;
+        padding: 0.2rem 0.65rem;
+        border-radius: 20px; letter-spacing: 0.3px;
+    }
+    .h-status-pill.healthy   { color: #2ed573; background: rgba(46,213,115,0.12);  border: 1px solid rgba(46,213,115,0.3); }
+    .h-status-pill.unhealthy { color: #ff4757; background: rgba(255,71,87,0.12);   border: 1px solid rgba(255,71,87,0.3); }
+    .h-check-ms { font-size: 0.72rem; color: #636e72; font-family: 'Consolas', monospace; }
+
+    /* JSON block */
+    .h-json-block {
+        margin-top: 1.5rem;
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,0.08);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        animation: fadeUp 0.5s ease forwards;
+    }
+    .h-json-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.75rem 1.2rem;
+        background: rgba(0,0,0,0.2);
+        border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .h-json-label { font-size: 0.78rem; color: #636e72; font-family: 'Consolas', monospace; }
+    .h-json-body  { background: #1a1b26; overflow-x: auto; }
+    .h-json-body pre {
+        margin: 0;
+        padding: 1.5rem;
+        font-family: 'Consolas', monospace;
+        font-size: 0.88rem;
+        line-height: 1.7;
+        color: #c0caf5;
+        white-space: pre;
+    }
+    .btn-copy {
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.15);
+        color: #a0a8b8;
+        font-size: 0.78rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .btn-copy:hover { background: rgba(255,255,255,0.14); color: #fff; }
+
+    /* Footer */
+    .h-footer {
+        text-align: center;
+        margin-top: 1.5rem;
+        font-size: 0.78rem;
+        color: #636e72;
+        font-family: 'Consolas', monospace;
+    }
+
+    @@keyframes fadeUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+    @@keyframes pulse {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50%       { transform: scale(1.35); opacity: 0.5; }
+    }
+</style>
+
+<div class="h-page">
+
+    @* Nav tabs *@
+    <div class="h-nav">
+        <a href="/health/live"  class="@(endpoint == "/health/live"  ? "active" : "")">&#9679; /health/live</a>
+        <a href="/health/ready" class="@(endpoint == "/health/ready" ? "active" : "")">&#9679; /health/ready</a>
+    </div>
+
+    @* Overall banner *@
+    <div class="h-banner">
+        <div class="h-banner-left">
+            <span class="h-pulse"></span>
+            <div>
+                <div class="h-overall-label">Overall: @overallStatus</div>
+                <div class="h-overall-sub">@endpoint</div>
+            </div>
+        </div>
+        <span class="h-duration-badge">@totalMs.ToString("F2") ms total</span>
+    </div>
+
+    @* Check cards *@
+    <div class="h-checks">
+        @foreach (var check in checks)
+        {
+            string cssClass = (bool)check.IsHealthy ? "healthy" : "unhealthy";
+            <div class="h-check-card">
+                <span class="h-dot @cssClass"></span>
+                <div class="h-check-body">
+                    <div class="h-check-name">@check.Name</div>
+                    @if (!string.IsNullOrEmpty((string)check.Description))
+                    {
+                        <div class="h-check-desc">@check.Description</div>
+                    }
+                </div>
+                <div class="h-check-meta">
+                    <span class="h-status-pill @cssClass">@check.Status</span>
+                    <span class="h-check-ms">@((double)check.DurationMs >= 1 ? $"{(double)check.DurationMs:F1} ms" : "< 1 ms")</span>
+                </div>
+            </div>
+        }
+    </div>
+
+    @* JSON summary block *@
+    <div class="h-json-block">
+        <div class="h-json-header">
+            <span class="h-json-label">application/json &nbsp;&#8226;&nbsp; Summary</span>
+            <button class="btn-copy" id="btnCopy" onclick="copyJson()">Copy</button>
+        </div>
+        <div class="h-json-body">
+            <pre id="jsonOutput"></pre>
+        </div>
+    </div>
+
+    @* Footer *@
+    <div class="h-footer">
+        Checked at @DateTimeOffset.UtcNow.ToString("yyyy-MM-dd HH:mm:ss") UTC
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        const raw = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(jsonPayload));
+
+        const colors = {
+            key:  '#7aa2f7',
+            str:  '#9ece6a',
+            num:  '#ff9e64',
+            bool: '#bb9af7',
+            null: '#565f89'
+        };
+
+        function highlight(json) {
+            return json
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(
+                    /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+                    function (m) {
+                        let c = colors.num;
+                        if (/^"/.test(m))      c = /:$/.test(m) ? colors.key  : colors.str;
+                        else if (/true|false/.test(m)) c = colors.bool;
+                        else if (/null/.test(m))       c = colors.null;
+                        return `<span style="color:${c}">${m}</span>`;
+                    }
+                );
+        }
+
+        document.getElementById('jsonOutput').innerHTML = highlight(raw);
+
+        function copyJson() {
+            navigator.clipboard.writeText(raw).then(() => {
+                const btn = document.getElementById('btnCopy');
+                btn.textContent = '✓ Copied';
+                btn.style.color = '#2ed573';
+                setTimeout(() => {
+                    btn.textContent = 'Copy';
+                    btn.style.color = '';
+                }, 2000);
+            });
+        }
+    </script>
+}

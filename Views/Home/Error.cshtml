@@ -1,0 +1,85 @@
+@{
+    ViewData["Title"] = "Đã xảy ra lỗi";
+}
+
+<style>
+    .error-container {
+        min-height: 60vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+    }
+    .error-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 4rem 3rem;
+        text-align: center;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        max-width: 600px;
+        width: 100%;
+        animation: slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .error-icon {
+        font-size: 5rem;
+        margin-bottom: 1.5rem;
+        color: #ff4757;
+        animation: pulseIcon 2s infinite ease-in-out;
+    }
+    .error-title {
+        font-weight: 800;
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, #ff4757, #ff6b81);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .error-desc {
+        color: #a4b0be;
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+        line-height: 1.6;
+    }
+    .btn-return {
+        background: linear-gradient(135deg, #3742fa, #5352ed);
+        border: none;
+        padding: 0.8rem 2rem;
+        border-radius: 30px;
+        color: white;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-return:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(55, 66, 250, 0.3);
+        color: white;
+    }
+    @@keyframes slideUpFade {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @@keyframes pulseIcon {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+    }
+</style>
+
+<div class="error-container">
+    <div class="error-card">
+        <div class="error-icon">
+            ⚠️
+        </div>
+        <h1 class="error-title">Đã xảy ra lỗi</h1>
+        <p class="error-desc">
+            Xin lỗi, đã có lỗi hệ thống không mong muốn xảy ra trong quá trình xử lý yêu cầu của bạn. Đội ngũ của chúng tôi đã được thông báo.
+        </p>
+        <a asp-controller="Home" asp-action="Index" class="btn-return">
+            Trở Về Trang Chủ
+        </a>
+    </div>
+</div>
