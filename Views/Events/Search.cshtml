@@ -1,5 +1,5 @@
 @using MiniEventTicketing.Enums
-@model IEnumerable<MiniEventTicketing.ViewModels.Event.EventViewModel>
+@model MiniEventTicketing.Common.Pagination.PageResult<MiniEventTicketing.ViewModels.Event.EventViewModel>
 @inject Microsoft.Extensions.Options.IOptions<MiniEventTicketing.Options.AppSettings> AppSettingsConfig
 
 @{
@@ -73,9 +73,9 @@
     </div>
 
     @* Results *@
-    <h5 class="mb-3">Kết quả tìm kiếm: @Model.Count() sự kiện</h5>
+    <h5 class="mb-3">Kết quả tìm kiếm: @Model.Metadata.TotalCount sự kiện</h5>
 
-    @if (!Model.Any())
+    @if (!Model.Data.Any())
     {
         <div class="card p-5 text-center shadow-sm border-0">
             <div style="font-size:4rem;">🕵️‍♂️</div>
@@ -86,7 +86,7 @@
     else
     {
         <div class="row g-4">
-            @foreach (var evt in Model)
+            @foreach (var evt in Model.Data)
             {
                 <div class="col-md-6 col-lg-4 fade-in-up">
                     <div class="card h-100 shadow-sm border-0 position-relative">
@@ -162,5 +162,10 @@
                 </div>
             }
         </div>
+
+        @if (Model.Metadata.TotalPage > 1)
+        {
+            <partial name="_Pagination" model="Model.Metadata" />
+        }
     }
 </div>

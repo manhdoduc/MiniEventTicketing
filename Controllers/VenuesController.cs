@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using MiniEventTicketing.Common.Pagination;
 using MiniEventTicketing.Interfaces;
 using MiniEventTicketing.ViewModels.Venue;
 using Microsoft.AspNetCore.Authorization;
@@ -9,10 +10,10 @@ namespace MiniEventTicketing.Controllers;
 public class VenuesController(IVenueService venueService) : Controller
 {
     // GET: Venues
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index([FromQuery] PaginationParameters pagination)
     {
-        var venues = await venueService.GetAllAsync();
-        return View(venues);
+        var result = await venueService.GetPagedAsync(pagination);
+        return View(result);
     }
 
     // GET: Venues/Details/5

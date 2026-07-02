@@ -65,6 +65,8 @@ try
     builder.Services.AddScoped<ITrashService, TrashService>();
     builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
     builder.Services.AddScoped<IAuditLogService, AuditLogService>();
+    builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
+    builder.Services.AddScoped<IDashboardService, DashboardService>();
 
     // Configure Identity
     builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>()

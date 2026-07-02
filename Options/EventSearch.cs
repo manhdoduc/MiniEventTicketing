@@ -1,8 +1,9 @@
-﻿using MiniEventTicketing.Enums;
+using MiniEventTicketing.Enums;
+using MiniEventTicketing.Common.Pagination;
 
 namespace MiniEventTicketing.Options;
 
-public class EventSearch
+public class EventSearch : PaginationParameters
 {
     public string? Keyword { get; set; }    
     public DateTime? FromDate { get; set; }

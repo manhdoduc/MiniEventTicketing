@@ -24,6 +24,7 @@
 
             <div class="collapse navbar-collapse" id="navbarMain">
                 <ul class="navbar-nav ms-auto gap-1">
+                    @* ── Menu cho mọi người (User, Organizer, Admin...) ── *@
                     <li class="nav-item">
                         <a class="nav-link text-white" asp-controller="Venues" asp-action="Index">
                             📍 Venues
@@ -39,21 +40,27 @@
                             🎟️ Đặt vé
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-white" asp-controller="DataHealth" asp-action="Index">
-                            🩺 DataHealth
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-white" asp-controller="AuditLogs" asp-action="Index">
-                            📝 Audit Logs
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-white" asp-controller="Trash" asp-action="Index">
-                            🗑️ Thùng rác
-                        </a>
-                    </li>
+
+                    @* ── Menu dành riêng cho Admin ── *@
+                    @if (User.IsInRole(MiniEventTicketing.Enums.RoleNames.Administrator))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-warning fw-bold" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                🛡️ Admin Tools
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="adminDropdown">
+                                <li><a class="dropdown-item" asp-controller="Dashboard" asp-action="Index">📊 Dashboard</a></li>
+                                <li><a class="dropdown-item" asp-controller="DataHealth" asp-action="Index">🩺 DataHealth</a></li>
+                                <li><a class="dropdown-item" asp-controller="AuditLogs" asp-action="Index">📝 Audit Logs</a></li>
+                                <li><a class="dropdown-item" asp-controller="Trash" asp-action="Index">🗑️ Thùng rác</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><h6 class="dropdown-header">API &amp; System</h6></li>
+                                <li><a class="dropdown-item" href="/health/live">🟢 Health: Live</a></li>
+                                <li><a class="dropdown-item" href="/health/ready">🟡 Health: Ready</a></li>
+                                <li><a class="dropdown-item" href="/api/event/00000000-0000-0000-0000-000000000000">📡 API: Event Test</a></li>
+                            </ul>
+                        </li>
+                    }
                 </ul>
                 
                 @if (User.Identity?.IsAuthenticated == true)

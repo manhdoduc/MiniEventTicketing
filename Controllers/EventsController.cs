@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using MiniEventTicketing.Common.Pagination;
 using MiniEventTicketing.ViewModels.Event;
 using Microsoft.AspNetCore.Authorization;
 using MiniEventTicketing.Enums;
@@ -14,10 +15,10 @@ public class EventsController(
     IBookingService bookingService) : Controller
 {
     // GET: /Events
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index([FromQuery] PaginationParameters pagination)
     {
-        var events = await eventService.GetAllAsync();
-        return View(events);
+        var result = await eventService.GetPagedAsync(pagination);
+        return View(result);
     }
 
     // GET: /Events/Search

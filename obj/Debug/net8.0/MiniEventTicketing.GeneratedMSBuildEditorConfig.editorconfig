@@ -27,10 +27,6 @@ build_property.EnableCodeStyleSeverity =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXBpRXZlbnRcRXZlbnREZXRhaWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/domanh/source/repos/Mini Event Ticketing/Mini Event Ticketing/Views/ApiHealth/HealthDetail.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXBpSGVhbHRoXEhlYWx0aERldGFpbC5jc2h0bWw=
-build_metadata.AdditionalFiles.CssScope = 
-
 [C:/Users/domanh/source/repos/Mini Event Ticketing/Mini Event Ticketing/Views/AuditLogs/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXVkaXRMb2dzXERldGFpbHMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
@@ -57,6 +53,10 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/domanh/source/repos/Mini Event Ticketing/Mini Event Ticketing/Views/Bookings/Success.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQm9va2luZ3NcU3VjY2Vzcy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/domanh/source/repos/Mini Event Ticketing/Mini Event Ticketing/Views/Dashboard/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRGFzaGJvYXJkXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/domanh/source/repos/Mini Event Ticketing/Mini Event Ticketing/Views/DataHealth/Index.cshtml]
@@ -95,6 +95,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRXZlbnRzXFNlYXJjaC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/domanh/source/repos/Mini Event Ticketing/Mini Event Ticketing/Views/Health/HealthDetail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSGVhbHRoXEhlYWx0aERldGFpbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/domanh/source/repos/Mini Event Ticketing/Mini Event Ticketing/Views/Home/Error.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxFcnJvci5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
@@ -113,6 +117,10 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/domanh/source/repos/Mini Event Ticketing/Mini Event Ticketing/Views/Shared/_Layout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/domanh/source/repos/Mini Event Ticketing/Mini Event Ticketing/Views/Shared/_Pagination.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9QYWdpbmF0aW9uLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/domanh/source/repos/Mini Event Ticketing/Mini Event Ticketing/Views/Shared/_ValidationScriptsPartial.cshtml]

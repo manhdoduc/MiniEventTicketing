@@ -8,6 +8,9 @@ public interface IEventRepository
     /// <summary>Lấy tất cả Events, include Venue và TicketTypes (no-tracking)</summary>
     Task<IEnumerable<Event>> GetAllAsync();
 
+    /// <summary>Trả về IQueryable (no-tracking, include Venue) để dùng với pagination</summary>
+    IQueryable<Event> GetQueryable();
+
     /// <summary>Lấy Event theo Id, include Venue, Organizer và TicketTypes</summary>
     Task<Event?> GetByIdAsync(Guid id);
 
@@ -18,7 +21,7 @@ public interface IEventRepository
     Task UpdateAsync(Event eventEntity);
     Task DeleteAsync(Event eventEntity);
 
-    Task<IEnumerable<Event>> EventSearchAsync(EventSearch request);
+    IQueryable<Event> GetSearchQueryable(EventSearch request);
 
     // TicketType methods
     Task<TicketType?> GetTicketTypeByIdAsync(Guid id);

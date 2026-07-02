@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using MiniEventTicketing.Enums;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -10,9 +11,9 @@ namespace MiniEventTicketing.Controllers;
 /// View-based health check endpoints — render HTML, không trả JSON.
 /// Route: GET /health/live  |  GET /health/ready
 /// </summary>
-[AllowAnonymous]
+[Authorize(Roles = RoleNames.Administrator)]
 [Route("health")]
-public class ApiHealthController(HealthCheckService healthCheckService) : Controller
+public class HealthController(HealthCheckService healthCheckService) : Controller
 {
     private static readonly JsonSerializerOptions _jsonOptions = new()
     {

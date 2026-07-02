@@ -1,3 +1,5 @@
+using MiniEventTicketing.Common;
+using MiniEventTicketing.Common.Pagination;
 using MiniEventTicketing.Interfaces;
 using MiniEventTicketing.Models;
 using MiniEventTicketing.ViewModels.Venue;
@@ -7,6 +9,22 @@ namespace MiniEventTicketing.Services;
 
 public class VenueService(IVenueRepository venueRepository, ICurrentUserService currentUser) : IVenueService
 {
+    public Task<PageResult<VenueViewModel>> GetPagedAsync(PaginationParameters pagination)
+    {
+        var query = venueRepository.GetQueryable().Select(v => new VenueViewModel
+        {
+            Id          = v.Id,
+            Name        = v.Name,
+            Address     = v.Address,
+            City        = v.City,
+            Capacity    = v.Capacity,
+            TotalSeats  = v.TotalSeats,
+            Description = v.Description,
+            RowVersion  = v.RowVersion
+        });
+        return query.ToPageResultAsync(pagination);
+    }
+
     public async Task<IEnumerable<VenueViewModel>> GetAllAsync()
     {
         var venues = await venueRepository.GetAllAsync();

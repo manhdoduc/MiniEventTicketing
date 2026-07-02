@@ -1,9 +1,11 @@
+using MiniEventTicketing.Common.Pagination;
 using MiniEventTicketing.ViewModels.Event;
 
 namespace MiniEventTicketing.Interfaces;
 
 public interface IEventService
 {
+    Task<PageResult<EventViewModel>> GetPagedAsync(PaginationParameters pagination);
     /// <summary>Lấy danh sách tất cả events kèm Venue và TicketTypes</summary>
     Task<IEnumerable<EventViewModel>> GetAllAsync();
 
@@ -20,7 +22,7 @@ public interface IEventService
     Task<bool> DeleteAsync(Guid id);
 
     /// <summary>Tìm kiếm event theo điều kiện</summary>
-    Task<IEnumerable<EventViewModel>> SearchAsync(MiniEventTicketing.Options.EventSearch request);
+    Task<PageResult<EventViewModel>> SearchAsync(MiniEventTicketing.Options.EventSearch request);
     /// <summary>Lấy thông tin vé để hiển thị form AdjustStock</summary>
     Task<AdjustStockViewModel?> GetAdjustStockViewModelAsync(Guid ticketTypeId);
 

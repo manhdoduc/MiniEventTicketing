@@ -7,6 +7,9 @@ namespace MiniEventTicketing.Repositories;
 
 public class VenueRepository(ApplicationDbContext context) : IVenueRepository
 {
+    public IQueryable<Venue> GetQueryable()
+        => context.Venues.AsNoTracking().OrderBy(v => v.Name);
+
     public async Task<IEnumerable<Venue>> GetAllAsync()
     {
         return await context.Venues.AsNoTracking().ToListAsync();

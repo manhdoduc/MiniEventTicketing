@@ -1,3 +1,5 @@
+using MiniEventTicketing.Common;
+using MiniEventTicketing.Common.Pagination;
 using MiniEventTicketing.Enums;
 using MiniEventTicketing.Interfaces;
 using MiniEventTicketing.Models;
@@ -9,6 +11,36 @@ namespace MiniEventTicketing.Services;
 
 public class EventService(IEventRepository eventRepository, ICurrentUserService currentUser) : IEventService
 {
+    public Task<PageResult<EventViewModel>> GetPagedAsync(PaginationParameters pagination)
+    {
+        var query = eventRepository.GetQueryable().Select(e => new EventViewModel
+        {
+            Id            = e.Id,
+            EventCode     = e.EventCode,
+            Title         = e.Title,
+            Description   = e.Description,
+            BannerUrl     = e.BannerUrl,
+            StartDate     = e.StartDate,
+            EndDate       = e.EndDate,
+            Status        = e.Status,
+            VenueId       = e.VenueId,
+            VenueName     = e.Venue!.Name,
+            VenueCity     = e.Venue.City,
+            OrganizerName = e.Organizer != null ? e.Organizer.UserName! : string.Empty,
+            RowVersion    = e.RowVersion,
+            TicketTypes   = e.TicketTypes.Select(t => new TicketTypeViewModel
+            {
+                Id             = t.Id,
+                Name           = t.Name,
+                Description    = t.Description,
+                Price          = t.Price,
+                TotalSeats     = t.TotalSeats,
+                AvailableSeats = t.AvailableSeats
+            })
+        });
+        return query.ToPageResultAsync(pagination);
+    }
+
     public async Task<IEnumerable<EventViewModel>> GetAllAsync()
     {
         var events = await eventRepository.GetAllAsync();
@@ -94,10 +126,34 @@ public class EventService(IEventRepository eventRepository, ICurrentUserService 
         return true;
     }
 
-    public async Task<IEnumerable<EventViewModel>> SearchAsync(EventSearch request)
+    public Task<PageResult<EventViewModel>> SearchAsync(EventSearch request)
     {
-        var events = await eventRepository.EventSearchAsync(request);
-        return events.Select(MapToViewModel);
+        var query = eventRepository.GetSearchQueryable(request).Select(e => new EventViewModel
+        {
+            Id            = e.Id,
+            EventCode     = e.EventCode,
+            Title         = e.Title,
+            Description   = e.Description,
+            BannerUrl     = e.BannerUrl,
+            StartDate     = e.StartDate,
+            EndDate       = e.EndDate,
+            Status        = e.Status,
+            VenueId       = e.VenueId,
+            VenueName     = e.Venue!.Name,
+            VenueCity     = e.Venue.City,
+            OrganizerName = e.Organizer != null ? e.Organizer.UserName! : string.Empty,
+            RowVersion    = e.RowVersion,
+            TicketTypes   = e.TicketTypes.Select(t => new TicketTypeViewModel
+            {
+                Id             = t.Id,
+                Name           = t.Name,
+                Description    = t.Description,
+                Price          = t.Price,
+                TotalSeats     = t.TotalSeats,
+                AvailableSeats = t.AvailableSeats
+            })
+        });
+        return query.ToPageResultAsync(request);
     }
 
     public async Task<AdjustStockViewModel?> GetAdjustStockViewModelAsync(Guid ticketTypeId)

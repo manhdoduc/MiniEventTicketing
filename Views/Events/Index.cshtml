@@ -1,4 +1,6 @@
-@model IEnumerable<EventViewModel>
+@using MiniEventTicketing.Common.Pagination
+@using MiniEventTicketing.ViewModels.Event
+@model PageResult<EventViewModel>
 @inject Microsoft.Extensions.Options.IOptions<MiniEventTicketing.Options.AppSettings> AppSettingsConfig
 
 @{
@@ -11,19 +13,25 @@
     <div class="d-flex align-items-center justify-content-between mb-4">
         <div>
             <h1 class="fw-bold mb-1">🎪 Events</h1>
-            <p class="text-muted mb-0">Tất cả sự kiện đang diễn ra và sắp tới</p>
+            <p class="text-muted mb-0">
+                Tất cả sự kiện đang diễn ra và sắp tới
+                <span class="ms-2 badge bg-secondary">@Model.Metadata.TotalCount mục</span>
+            </p>
         </div>
         <div class="d-flex gap-2">
             <a asp-action="Search" class="btn btn-outline-primary">
                 🔍 Tìm kiếm
             </a>
-            <a asp-action="Create" class="btn btn-primary">
-                + Tạo Event
-            </a>
+            @if (User.IsInRole(MiniEventTicketing.Enums.RoleNames.Administrator) || User.IsInRole(MiniEventTicketing.Enums.RoleNames.Organizer))
+            {
+                <a asp-action="Create" class="btn btn-primary">
+                    + Tạo Event
+                </a>
+            }
         </div>
     </div>
 
-    @if (!Model.Any())
+    @if (!Model.Data.Any())
     {
         <div class="card p-5 text-center">
             <div style="font-size:4rem;">🎭</div>
@@ -37,7 +45,7 @@
     else
     {
         <div class="row g-4">
-            @foreach (var evt in Model)
+            @foreach (var evt in Model.Data)
             {
                 <div class="col-md-6 col-lg-4 fade-in-up">
                     <div class="card h-100 position-relative">
@@ -103,15 +111,21 @@
                                    class="btn btn-sm btn-outline-primary flex-fill">
                                     Chi tiết
                                 </a>
-                                <a asp-action="Edit" asp-route-id="@evt.Id"
-                                   class="btn btn-sm btn-outline-secondary">✏️</a>
-                                <a asp-action="Delete" asp-route-id="@evt.Id"
-                                   class="btn btn-sm btn-outline-danger">🗑</a>
+                                @if (User.IsInRole(MiniEventTicketing.Enums.RoleNames.Administrator) || User.IsInRole(MiniEventTicketing.Enums.RoleNames.Organizer))
+                                {
+                                    <a asp-action="Edit" asp-route-id="@evt.Id"
+                                       class="btn btn-sm btn-outline-secondary">✏️</a>
+                                    <a asp-action="Delete" asp-route-id="@evt.Id"
+                                       class="btn btn-sm btn-outline-danger">🗑</a>
+                                }
                             </div>
                         </div>
                     </div>
                 </div>
             }
         </div>
+
+        @* Pagination *@
+        <partial name="_Pagination" model="Model.Metadata" />
     }
 </div>

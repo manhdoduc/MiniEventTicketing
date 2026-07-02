@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MiniEventTicketing.Enums;
 using MiniEventTicketing.Interfaces;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -10,7 +11,7 @@ namespace MiniEventTicketing.Controllers;
 /// Route: GET /api/event/{id}
 /// Luôn trả về HTML View hiển thị JSON (cả khi tìm thấy hoặc không tìm thấy).
 /// </summary>
-[AllowAnonymous]
+[Authorize(Roles = RoleNames.Administrator)]
 [Route("api/event")]
 public class ApiEventController(IEventService eventService) : Controller
 {

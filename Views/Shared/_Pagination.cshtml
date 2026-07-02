@@ -1,0 +1,139 @@
+@using MiniEventTicketing.Common.Pagination
+@model PaginationMetaData
+@{
+    // Route hiện tại (giữ nguyên query string khác ngoài pageNumber/pageSize)
+    var currentUrl = Context.Request.Path.Value ?? "/";
+    var qs = Context.Request.Query
+        .Where(q => q.Key != "pageNumber" && q.Key != "pageSize")
+        .Select(q => $"{q.Key}={q.Value}")
+        .ToList();
+
+    string BuildUrl(int page) {
+        var parts = new List<string>(qs) { $"pageNumber={page}", $"pageSize={Model.PageSize}" };
+        return currentUrl + "?" + string.Join("&", parts);
+    }
+
+    // Cửa sổ hiển thị tối đa 5 trang quanh trang hiện tại
+    int windowSize = 5;
+    int half = windowSize / 2;
+    int startPage = Math.Max(1, Model.CurrentPage - half);
+    int endPage   = Math.Min(Model.TotalPage, startPage + windowSize - 1);
+    if (endPage - startPage + 1 < windowSize)
+        startPage = Math.Max(1, endPage - windowSize + 1);
+}
+
+@if (Model.TotalPage > 1)
+{
+<nav class="pag-nav" aria-label="Pagination">
+    @* ─── Về trang đầu ─── *@
+    @if (Model.CurrentPage > 1)
+    {
+        <a class="pag-btn" href="@BuildUrl(1)" title="Trang đầu">«</a>
+        <a class="pag-btn" href="@BuildUrl(Model.CurrentPage - 1)" title="Trang trước">‹</a>
+    }
+    else
+    {
+        <span class="pag-btn disabled">«</span>
+        <span class="pag-btn disabled">‹</span>
+    }
+
+    @* ─── Dấu ... đầu ─── *@
+    @if (startPage > 1)
+    {
+        <span class="pag-btn ellipsis">…</span>
+    }
+
+    @* ─── Số trang ─── *@
+    @for (int p = startPage; p <= endPage; p++)
+    {
+        bool isCurrent = p == Model.CurrentPage;
+        <a class="pag-btn @(isCurrent ? "active" : "")" href="@BuildUrl(p)">@p</a>
+    }
+
+    @* ─── Dấu ... cuối ─── *@
+    @if (endPage < Model.TotalPage)
+    {
+        <span class="pag-btn ellipsis">…</span>
+    }
+
+    @* ─── Về trang cuối ─── *@
+    @if (Model.CurrentPage < Model.TotalPage)
+    {
+        <a class="pag-btn" href="@BuildUrl(Model.CurrentPage + 1)" title="Trang sau">›</a>
+        <a class="pag-btn" href="@BuildUrl(Model.TotalPage)" title="Trang cuối">»</a>
+    }
+    else
+    {
+        <span class="pag-btn disabled">›</span>
+        <span class="pag-btn disabled">»</span>
+    }
+
+    <span class="pag-info">
+        Trang <strong>@Model.CurrentPage</strong> / <strong>@Model.TotalPage</strong>
+        &nbsp;·&nbsp; <strong>@Model.TotalCount</strong> mục
+    </span>
+</nav>
+}
+
+<style>
+    .pag-nav {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+        justify-content: center;
+    }
+    .pag-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 38px;
+        height: 38px;
+        padding: 0 0.5rem;
+        border-radius: 10px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid rgba(255,255,255,0.1);
+        background: rgba(255,255,255,0.04);
+        color: #c0caf5;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        user-select: none;
+    }
+    .pag-btn:hover:not(.disabled):not(.ellipsis) {
+        background: rgba(162,155,254,0.15);
+        border-color: #a29bfe;
+        color: #a29bfe;
+        transform: translateY(-1px);
+        text-decoration: none;
+    }
+    .pag-btn.active {
+        background: linear-gradient(135deg, #3742fa, #5352ed);
+        border-color: #3742fa;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(55,66,250,0.35);
+    }
+    .pag-btn.disabled {
+        opacity: 0.28;
+        cursor: default;
+        pointer-events: none;
+    }
+    .pag-btn.ellipsis {
+        border: none;
+        background: none;
+        color: #636e72;
+        cursor: default;
+        pointer-events: none;
+        font-size: 1rem;
+    }
+    .pag-info {
+        margin-left: 0.6rem;
+        font-size: 0.82rem;
+        color: #636e72;
+        font-family: 'Consolas', monospace;
+        white-space: nowrap;
+    }
+    .pag-info strong { color: #a0a8b8; }
+</style>

@@ -19,6 +19,13 @@ public class EventRepository(ApplicationDbContext context) : IEventRepository
             .ToListAsync();
     }
 
+    public IQueryable<Event> GetQueryable()
+        => context.Events
+            .AsNoTracking()
+            .Include(e => e.Venue)
+            .Include(e => e.TicketTypes)
+            .OrderByDescending(e => e.StartDate);
+
     public async Task<Event?> GetByIdAsync(Guid id)
     {
         return await context.Events
@@ -51,11 +58,12 @@ public class EventRepository(ApplicationDbContext context) : IEventRepository
         context.Events.Remove(eventEntity);
         await context.SaveChangesAsync();
     }
-    public async Task<IEnumerable<Event>> EventSearchAsync(EventSearch request)
+    public IQueryable<Event> GetSearchQueryable(EventSearch request)
     {
         var query = context.Events.AsNoTracking()
             .Include(e => e.Venue)
             .Include(e => e.Organizer)
+            .Include(e => e.TicketTypes)
             .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(request.Keyword))
@@ -86,7 +94,7 @@ public class EventRepository(ApplicationDbContext context) : IEventRepository
             _ => request.Descending ? query.OrderByDescending(e => e.StartDate)
                                               : query.OrderBy(e => e.StartDate),
         };
-        return await query.ToListAsync();
+        return query;
     }
 
     public async Task<TicketType?> GetTicketTypeByIdAsync(Guid id)

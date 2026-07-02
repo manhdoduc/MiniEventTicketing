@@ -1,0 +1,311 @@
+@using MiniEventTicketing.ViewModels.Dashboard
+@model DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+    var today = DateTime.UtcNow;
+}
+
+<style>
+    /* ── Design Tokens ────────────────────────────────────────────────────── */
+    :root {
+        --dash-bg: #0d0f1a;
+        --card-bg: rgba(255,255,255,0.04);
+        --card-border: rgba(255,255,255,0.08);
+        --card-shadow: 0 4px 24px rgba(0,0,0,.45);
+        --accent-blue: #4f8ef7;
+        --accent-violet: #a78bfa;
+        --accent-green: #34d399;
+        --accent-rose: #fb7185;
+        --accent-amber: #fbbf24;
+        --accent-cyan: #22d3ee;
+        --text-muted: #8892a4;
+        --text-base: #cdd5e0;
+        --section-gap: 2.5rem;
+    }
+
+    body { background: var(--dash-bg); }
+
+    /* ── Page header ────────────────────────────────────────────────────── */
+    .dash-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .dash-title { font-size: 1.9rem; font-weight: 800; color: #fff; margin: 0; }
+    .dash-title span { color: var(--accent-violet); }
+    .dash-sub { font-size: .82rem; color: var(--text-muted); margin-top: .25rem; }
+    .dash-time {
+        font-size: .78rem; color: var(--text-muted);
+        background: rgba(255,255,255,.05);
+        padding: .35rem .8rem; border-radius: 8px;
+        border: 1px solid var(--card-border);
+        white-space: nowrap;
+    }
+
+    /* ── Section label ──────────────────────────────────────────────────── */
+    .section-label {
+        display: flex; align-items: center; gap: .65rem;
+        font-size: .7rem; font-weight: 700; letter-spacing: .12em;
+        text-transform: uppercase; color: var(--text-muted);
+        margin-bottom: 1rem;
+    }
+    .section-label::after {
+        content: ''; flex: 1; height: 1px;
+        background: linear-gradient(90deg, var(--card-border), transparent);
+    }
+
+    /* ── Stat Cards ─────────────────────────────────────────────────────── */
+    .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+        gap: 1rem;
+        margin-bottom: var(--section-gap);
+    }
+    .stat-card {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 16px;
+        padding: 1.4rem 1.5rem 1.2rem;
+        box-shadow: var(--card-shadow);
+        position: relative;
+        overflow: hidden;
+        transition: transform .2s, border-color .2s, box-shadow .2s;
+    }
+    .stat-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--c, var(--accent-blue));
+        box-shadow: 0 8px 32px rgba(0,0,0,.55);
+    }
+    .stat-card::before {
+        content: '';
+        position: absolute; top: 0; left: 0; right: 0; height: 3px;
+        background: var(--c, var(--accent-blue));
+        border-radius: 16px 16px 0 0;
+        opacity: .9;
+    }
+    .stat-icon {
+        font-size: 1.6rem; margin-bottom: .6rem; display: block;
+        filter: drop-shadow(0 0 8px var(--c, var(--accent-blue)));
+    }
+    .stat-value {
+        font-size: 2.1rem; font-weight: 800; color: #fff;
+        line-height: 1; display: block;
+    }
+    .stat-label {
+        font-size: .72rem; color: var(--text-muted);
+        font-weight: 600; letter-spacing: .04em; margin-top: .35rem;
+        display: block;
+    }
+
+    /* ── Event Table ────────────────────────────────────────────────────── */
+    .event-table-wrap {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 18px;
+        box-shadow: var(--card-shadow);
+        overflow: hidden;
+        margin-bottom: var(--section-gap);
+    }
+    .event-table-head {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 1.2rem 1.6rem 1rem;
+        border-bottom: 1px solid var(--card-border);
+    }
+    .event-table-head h6 {
+        font-size: .85rem; font-weight: 700; color: #fff; margin: 0;
+    }
+    .event-table-head small { color: var(--text-muted); font-size: .75rem; }
+    .dash-table {
+        width: 100%; border-collapse: collapse;
+        font-size: .82rem; color: var(--text-base);
+    }
+    .dash-table thead tr {
+        background: rgba(255,255,255,.035);
+    }
+    .dash-table thead th {
+        padding: .75rem 1rem;
+        font-size: .68rem; font-weight: 700;
+        letter-spacing: .08em; text-transform: uppercase;
+        color: var(--text-muted); border: none; white-space: nowrap;
+    }
+    .dash-table tbody tr {
+        border-top: 1px solid rgba(255,255,255,.04);
+        transition: background .15s;
+    }
+    .dash-table tbody tr:hover { background: rgba(255,255,255,.04); }
+    .dash-table tbody td {
+        padding: .7rem 1rem; vertical-align: middle; border: none;
+    }
+    .evcode {
+        font-family: 'Consolas', monospace;
+        font-size: .75rem; color: var(--accent-violet);
+        background: rgba(167,139,250,.12); padding: .15rem .45rem;
+        border-radius: 5px; white-space: nowrap;
+    }
+    .seat-bar-wrap { min-width: 90px; }
+    .seat-bar-bg {
+        height: 6px; background: rgba(255,255,255,.08);
+        border-radius: 99px; overflow: hidden;
+    }
+    .seat-bar-fill {
+        height: 100%; border-radius: 99px;
+        background: linear-gradient(90deg, var(--accent-blue), var(--accent-violet));
+        transition: width .4s ease;
+    }
+    .seat-bar-text { font-size: .7rem; color: var(--text-muted); margin-top: .2rem; }
+
+    /* Status badge */
+    .badge-status {
+        display: inline-block; padding: .2rem .65rem;
+        border-radius: 99px; font-size: .68rem; font-weight: 700;
+        letter-spacing: .04em; white-space: nowrap;
+    }
+    .badge-Published  { background: rgba(52,211,153,.15); color: #34d399; }
+    .badge-Draft      { background: rgba(139,148,168,.15); color: #8b94a8; }
+    .badge-Cancelled  { background: rgba(251,113,133,.15); color: #fb7185; }
+    .badge-Completed  { background: rgba(251,191,36,.15);  color: #fbbf24; }
+
+    .empty-state {
+        text-align: center; padding: 3rem 1rem;
+        color: var(--text-muted); font-size: .88rem;
+    }
+    .empty-state .empty-icon { font-size: 2.4rem; margin-bottom: .7rem; display: block; }
+</style>
+
+<div class="container py-4">
+
+    <!-- ── Page Header ────────────────────────────────────────────────────── -->
+    <div class="dash-header">
+        <div>
+            <h1 class="dash-title">📊 <span>Dashboard</span></h1>
+            <p class="dash-sub">Tổng quan hệ thống — chỉ dành cho Administrator</p>
+        </div>
+        <div class="dash-time">
+            🕐 Cập nhật: @Model.GeneratedAt.AddHours(7).ToString("dd/MM/yyyy HH:mm") (ICT)
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- VENUE SECTION                                                       -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <div class="section-label">📍 &nbsp;Venue</div>
+
+    <div class="stat-grid">
+        <div class="stat-card" style="--c: #4f8ef7;">
+            <span class="stat-icon">🏟️</span>
+            <span class="stat-value">@Model.Venues.Total</span>
+            <span class="stat-label">Tổng số Venue</span>
+        </div>
+        <div class="stat-card" style="--c: #34d399;">
+            <span class="stat-icon">✅</span>
+            <span class="stat-value">@Model.Venues.Active</span>
+            <span class="stat-label">Đang hoạt động</span>
+        </div>
+        <div class="stat-card" style="--c: #fb7185;">
+            <span class="stat-icon">🗑️</span>
+            <span class="stat-value">@Model.Venues.SoftDeleted</span>
+            <span class="stat-label">Đã xóa mềm</span>
+        </div>
+        <div class="stat-card" style="--c: #fbbf24;">
+            <span class="stat-icon">📅</span>
+            <span class="stat-value">@Model.Venues.CreatedOrUpdatedToday</span>
+            <span class="stat-label">Tạo / Cập nhật hôm nay</span>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- EVENT SECTION                                                       -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <div class="section-label">🎪 &nbsp;Event</div>
+
+    <div class="stat-grid">
+        <div class="stat-card" style="--c: #a78bfa;">
+            <span class="stat-icon">🎫</span>
+            <span class="stat-value">@Model.Events.Total</span>
+            <span class="stat-label">Tổng số Event</span>
+        </div>
+        <div class="stat-card" style="--c: #34d399;">
+            <span class="stat-icon">✅</span>
+            <span class="stat-value">@Model.Events.Active</span>
+            <span class="stat-label">Đang hoạt động</span>
+        </div>
+        <div class="stat-card" style="--c: #fb7185;">
+            <span class="stat-icon">🗑️</span>
+            <span class="stat-value">@Model.Events.SoftDeleted</span>
+            <span class="stat-label">Đã xóa mềm</span>
+        </div>
+        <div class="stat-card" style="--c: #22d3ee;">
+            <span class="stat-icon">📅</span>
+            <span class="stat-value">@Model.Events.CreatedOrUpdatedToday</span>
+            <span class="stat-label">Tạo / Cập nhật hôm nay</span>
+        </div>
+    </div>
+
+    <!-- ── Event Table ──────────────────────────────────────────────────── -->
+    <div class="event-table-wrap">
+        <div class="event-table-head">
+            <div>
+                <h6>📋 Chi tiết sự kiện</h6>
+                <small>@Model.Events.EventTable.Count sự kiện — sắp xếp theo ngày bắt đầu mới nhất</small>
+            </div>
+        </div>
+
+        @if (!Model.Events.EventTable.Any())
+        {
+            <div class="empty-state">
+                <span class="empty-icon">🕵️</span>
+                Chưa có sự kiện nào trong hệ thống.
+            </div>
+        }
+        else
+        {
+            <div style="overflow-x:auto;">
+                <table class="dash-table">
+                    <thead>
+                        <tr>
+                            <th>Event Code</th>
+                            <th>Tên sự kiện</th>
+                            <th>Địa điểm</th>
+                            <th>Ngày bắt đầu</th>
+                            <th>Ngày kết thúc</th>
+                            <th>Trạng thái</th>
+                            <th>Ghế (đã booking / tổng)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Events.EventTable)
+                        {
+                            var pct = row.TotalSeats > 0
+                                ? (int)Math.Round(row.BookedSeats * 100.0 / row.TotalSeats)
+                                : 0;
+
+                            <tr>
+                                <td><span class="evcode">@row.EventCode</span></td>
+                                <td style="font-weight:600; color:#fff; max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">@row.Title</td>
+                                <td style="color: var(--text-muted);">@row.VenueName</td>
+                                <td style="white-space:nowrap;">@row.StartDate.ToString("dd/MM/yyyy")</td>
+                                <td style="white-space:nowrap;">@row.EndDate.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    <span class="badge-status badge-@row.Status">@row.Status</span>
+                                </td>
+                                <td>
+                                    <div class="seat-bar-wrap">
+                                        <div class="seat-bar-bg">
+                                            <div class="seat-bar-fill" style="width:@(pct)%;"></div>
+                                        </div>
+                                        <div class="seat-bar-text">@row.BookedSeats / @row.TotalSeats &nbsp;(@pct%)</div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+</div>
