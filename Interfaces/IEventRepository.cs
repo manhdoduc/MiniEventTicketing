@@ -26,5 +26,5 @@ public interface IEventRepository
     // TicketType methods
     Task<TicketType?> GetTicketTypeByIdAsync(Guid id);
     Task<TicketType?> GetTicketTypeByIdTrackedAsync(Guid id);
-    Task UpdateTicketTypeAsync(TicketType ticketType);
+    Task UpdateTicketTypeAsync(TicketType ticketType, byte[] originalRowVersion);
 }

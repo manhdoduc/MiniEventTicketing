@@ -202,11 +202,10 @@ public class EventService(IEventRepository eventRepository, ICurrentUserService 
 
         ticketType.TotalSeats += model.AdjustAmount;
         ticketType.AvailableSeats += model.AdjustAmount;
-        ticketType.RowVersion = model.RowVersion;
 
         try
         {
-            await eventRepository.UpdateTicketTypeAsync(ticketType);
+            await eventRepository.UpdateTicketTypeAsync(ticketType, model.RowVersion);
             Log.Information("User {UserId} adjusted stock for TicketType {TicketTypeId}. Change: {ChangeAmount}, New Total: {TotalSeats}, New Available: {AvailableSeats}", 
                 currentUser.UserId, ticketType.Id, model.AdjustAmount, ticketType.TotalSeats, ticketType.AvailableSeats);
         }

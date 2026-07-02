@@ -115,9 +115,15 @@ public class EventRepository(ApplicationDbContext context) : IEventRepository
             .FirstOrDefaultAsync(t => t.Id == id);
     }
 
-    public async Task UpdateTicketTypeAsync(TicketType ticketType)
+    public async Task UpdateTicketTypeAsync(TicketType ticketType, byte[] originalRowVersion)
     {
-        context.TicketTypes.Update(ticketType);
+        // ✅ Đặt OriginalValue = RowVersion từ form (giá trị người dùng đọc lúc mở trang).
+        // EF Core sẽ sinh: UPDATE ... WHERE RowVersion = @originalRowVersion
+        // Nếu DB đã có RowVersion khác (ai update trước) → DbUpdateConcurrencyException
+        var entry = context.Entry(ticketType);
+        entry.Property(t => t.RowVersion).OriginalValue = originalRowVersion;
+        entry.Property(t => t.RowVersion).IsModified = false;
+
         await context.SaveChangesAsync();
     }
 }

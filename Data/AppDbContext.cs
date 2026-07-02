@@ -99,8 +99,23 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
             {
                 if (auditEntry.ChangedColumns.Contains("IsDeleted"))
                 {
-                    var isDeletedNow = auditEntry.NewValues.ContainsKey("IsDeleted") && auditEntry.NewValues["IsDeleted"] is bool b && b;
-                    auditEntry.AuditType = isDeletedNow ? AuditTypes.DeletedSoft : AuditTypes.Restored;
+                    // Chỉ phân loại DeletedSoft/Restored khi IsDeleted thực sự thay đổi.
+                    // context.Update() trên entity đã tracked mark TẤT CẢ property là Modified,
+                    // kể cả IsDeleted = false (không đổi) → dễ nhầm thành "Restored".
+                    var oldIsDeleted = auditEntry.OldValues.TryGetValue("IsDeleted", out var oldVal)
+                                       && oldVal is bool ob && ob;
+                    var newIsDeleted = auditEntry.NewValues.TryGetValue("IsDeleted", out var newVal)
+                                       && newVal is bool nb && nb;
+
+                    if (oldIsDeleted == newIsDeleted)
+                    {
+                        // IsDeleted không thực sự thay đổi → đây là Update bình thường
+                        auditEntry.AuditType = AuditTypes.Updated;
+                    }
+                    else
+                    {
+                        auditEntry.AuditType = newIsDeleted ? AuditTypes.DeletedSoft : AuditTypes.Restored;
+                    }
                 }
                 else
                 {
