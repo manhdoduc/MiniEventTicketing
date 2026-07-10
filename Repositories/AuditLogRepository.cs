@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using MiniEventTicketing.Data;
 using MiniEventTicketing.Enums;
-using MiniEventTicketing.Interfaces;
+using MiniEventTicketing.Interfaces.Repositories;
+using MiniEventTicketing.Interfaces.Services;
 using MiniEventTicketing.Models;
 
 namespace MiniEventTicketing.Repositories;

@@ -24,5 +24,8 @@ public class VenueViewModel
     [Display(Name = "Mô tả")]
     public string? Description { get; set; }
 
+    [Display(Name = "Ảnh địa điểm")]
+    public string? ImageUrl { get; set; }
+
     public byte[] RowVersion { get; set; } = [];
 }

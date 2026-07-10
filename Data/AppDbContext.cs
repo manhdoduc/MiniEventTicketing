@@ -3,9 +3,9 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using MiniEventTicketing.Data.Configurations;
 using MiniEventTicketing.Enums;
-using MiniEventTicketing.Interfaces;
+using MiniEventTicketing.Interfaces.Repositories;
+using MiniEventTicketing.Interfaces.Services;
 using MiniEventTicketing.Models;
-using System.Reflection.Emit;
 
 namespace MiniEventTicketing.Data;
 

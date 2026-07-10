@@ -1,0 +1,198 @@
+2026-07-09 01:19:24.131 +07:00 [INF] Starting up the application...
+2026-07-09 01:19:28.500 +07:00 [INF] User profile is available. Using 'C:\Users\domanh\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-07-09 01:19:29.405 +07:00 [INF] Now listening on: https://localhost:7011
+2026-07-09 01:19:29.408 +07:00 [INF] Now listening on: http://localhost:5124
+2026-07-09 01:19:29.472 +07:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-07-09 01:19:29.474 +07:00 [INF] Hosting environment: Development
+2026-07-09 01:19:29.475 +07:00 [INF] Content root path: C:\Users\domanh\source\repos\Mini Event Ticketing\Mini Event Ticketing
+2026-07-09 01:19:29.998 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/ - null null
+2026-07-09 01:19:30.256 +07:00 [INF] Executing endpoint 'MiniEventTicketing.Controllers.HomeController.Index (MiniEventTicketing)'
+2026-07-09 01:19:30.281 +07:00 [INF] Route matched with {action = "Index", controller = "Home"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.IActionResult Index() on controller MiniEventTicketing.Controllers.HomeController (MiniEventTicketing).
+2026-07-09 01:19:30.298 +07:00 [INF] Authorization failed. These requirements were not met:
+DenyAnonymousAuthorizationRequirement: Requires an authenticated user.
+2026-07-09 01:19:30.300 +07:00 [INF] Authorization failed for the request at filter 'Microsoft.AspNetCore.Mvc.Authorization.AuthorizeFilter'.
+2026-07-09 01:19:30.305 +07:00 [INF] Executing ChallengeResult with authentication schemes ([]).
+2026-07-09 01:19:30.326 +07:00 [INF] AuthenticationScheme: Identity.Application was challenged.
+2026-07-09 01:19:30.332 +07:00 [INF] Executed action MiniEventTicketing.Controllers.HomeController.Index (MiniEventTicketing) in 42.0321ms
+2026-07-09 01:19:30.335 +07:00 [INF] Executed endpoint 'MiniEventTicketing.Controllers.HomeController.Index (MiniEventTicketing)'
+2026-07-09 01:19:30.341 +07:00 [INF] HTTP GET / responded 302 in 128.7942 ms
+2026-07-09 01:19:30.356 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/ - 302 null null 378.3927ms
+2026-07-09 01:19:30.363 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/Auth/Login?ReturnUrl=%2F - null null
+2026-07-09 01:19:30.380 +07:00 [INF] Executing endpoint 'MiniEventTicketing.Controllers.AuthController.Login (MiniEventTicketing)'
+2026-07-09 01:19:30.394 +07:00 [INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.IActionResult Login(System.String) on controller MiniEventTicketing.Controllers.AuthController (MiniEventTicketing).
+2026-07-09 01:19:30.457 +07:00 [INF] Executing ViewResult, running view Login.
+2026-07-09 01:19:30.626 +07:00 [INF] Executed ViewResult - view Login executed in 177.1072ms.
+2026-07-09 01:19:30.630 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/lib/jquery/dist/jquery.min.js - null null
+2026-07-09 01:19:30.630 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/lib/bootstrap/dist/js/bootstrap.bundle.min.js - null null
+2026-07-09 01:19:30.630 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/lib/bootstrap/dist/css/bootstrap.min.css - null null
+2026-07-09 01:19:30.630 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/lib/jquery-validation/dist/jquery.validate.min.js - null null
+2026-07-09 01:19:30.639 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js - null null
+2026-07-09 01:19:30.639 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/_framework/aspnetcore-browser-refresh.js - null null
+2026-07-09 01:19:30.653 +07:00 [INF] Executed action MiniEventTicketing.Controllers.AuthController.Login (MiniEventTicketing) in 255.8176ms
+2026-07-09 01:19:30.682 +07:00 [INF] Executed endpoint 'MiniEventTicketing.Controllers.AuthController.Login (MiniEventTicketing)'
+2026-07-09 01:19:30.697 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/_framework/aspnetcore-browser-refresh.js - 200 14941 application/javascript; charset=utf-8 57.8963ms
+2026-07-09 01:19:30.704 +07:00 [INF] HTTP GET /Auth/Login responded 200 in 331.6613 ms
+2026-07-09 01:19:30.710 +07:00 [INF] Sending file. Request path: '/lib/bootstrap/dist/js/bootstrap.bundle.min.js'. Physical path: 'C:\Users\domanh\source\repos\Mini Event Ticketing\Mini Event Ticketing\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js'
+2026-07-09 01:19:30.710 +07:00 [INF] Sending file. Request path: '/lib/jquery/dist/jquery.min.js'. Physical path: 'C:\Users\domanh\source\repos\Mini Event Ticketing\Mini Event Ticketing\wwwroot\lib\jquery\dist\jquery.min.js'
+2026-07-09 01:19:30.710 +07:00 [INF] Sending file. Request path: '/lib/bootstrap/dist/css/bootstrap.min.css'. Physical path: 'C:\Users\domanh\source\repos\Mini Event Ticketing\Mini Event Ticketing\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css'
+2026-07-09 01:19:30.710 +07:00 [INF] Sending file. Request path: '/lib/jquery-validation/dist/jquery.validate.min.js'. Physical path: 'C:\Users\domanh\source\repos\Mini Event Ticketing\Mini Event Ticketing\wwwroot\lib\jquery-validation\dist\jquery.validate.min.js'
+2026-07-09 01:19:30.710 +07:00 [INF] Sending file. Request path: '/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js'. Physical path: 'C:\Users\domanh\source\repos\Mini Event Ticketing\Mini Event Ticketing\wwwroot\lib\jquery-validation-unobtrusive\jquery.validate.unobtrusive.min.js'
+2026-07-09 01:19:30.715 +07:00 [INF] HTTP GET /lib/bootstrap/dist/js/bootstrap.bundle.min.js responded 200 in 64.1219 ms
+2026-07-09 01:19:30.717 +07:00 [INF] HTTP GET /lib/jquery/dist/jquery.min.js responded 200 in 70.8535 ms
+2026-07-09 01:19:30.718 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/Auth/Login?ReturnUrl=%2F - 200 null text/html; charset=utf-8 355.1576ms
+2026-07-09 01:19:30.718 +07:00 [INF] HTTP GET /lib/bootstrap/dist/css/bootstrap.min.css responded 200 in 63.3702 ms
+2026-07-09 01:19:30.720 +07:00 [INF] HTTP GET /lib/jquery-validation/dist/jquery.validate.min.js responded 200 in 60.6452 ms
+2026-07-09 01:19:30.723 +07:00 [INF] HTTP GET /lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js responded 200 in 57.9337 ms
+2026-07-09 01:19:30.726 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/lib/bootstrap/dist/js/bootstrap.bundle.min.js - 200 78468 text/javascript 95.6592ms
+2026-07-09 01:19:30.729 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/lib/jquery/dist/jquery.min.js - 200 89501 text/javascript 99.7032ms
+2026-07-09 01:19:30.736 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/lib/bootstrap/dist/css/bootstrap.min.css - 200 162720 text/css 106.3946ms
+2026-07-09 01:19:30.739 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/lib/jquery-validation/dist/jquery.validate.min.js - 200 24601 text/javascript 108.5459ms
+2026-07-09 01:19:30.741 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js - 200 5824 text/javascript 102.7119ms
+2026-07-09 01:19:31.218 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/_vs/browserLink - null null
+2026-07-09 01:19:31.355 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/_vs/browserLink - 200 null text/javascript; charset=UTF-8 137.6175ms
+2026-07-09 01:19:40.060 +07:00 [INF] Request starting HTTP/2 POST https://localhost:7011/Auth/Login - application/x-www-form-urlencoded 269
+2026-07-09 01:19:40.070 +07:00 [INF] Executing endpoint 'MiniEventTicketing.Controllers.AuthController.Login (MiniEventTicketing)'
+2026-07-09 01:19:40.084 +07:00 [INF] Route matched with {action = "Login", controller = "Auth"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Login(MiniEventTicketing.ViewModels.Auth.LoginUserViewModel, System.String) on controller MiniEventTicketing.Controllers.AuthController (MiniEventTicketing).
+2026-07-09 01:19:40.383 +07:00 [INF] AuthenticationScheme: Identity.Application signed in.
+2026-07-09 01:19:40.390 +07:00 [INF] Executing RedirectResult, redirecting to /.
+2026-07-09 01:19:40.393 +07:00 [INF] Executed action MiniEventTicketing.Controllers.AuthController.Login (MiniEventTicketing) in 307.0086ms
+2026-07-09 01:19:40.396 +07:00 [INF] Executed endpoint 'MiniEventTicketing.Controllers.AuthController.Login (MiniEventTicketing)'
+2026-07-09 01:19:40.397 +07:00 [INF] HTTP POST /Auth/Login responded 302 in 329.8708 ms
+2026-07-09 01:19:40.401 +07:00 [INF] Request finished HTTP/2 POST https://localhost:7011/Auth/Login - 302 null null 341.3349ms
+2026-07-09 01:19:40.405 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/ - null null
+2026-07-09 01:19:40.415 +07:00 [INF] Executing endpoint 'MiniEventTicketing.Controllers.HomeController.Index (MiniEventTicketing)'
+2026-07-09 01:19:40.417 +07:00 [INF] Route matched with {action = "Index", controller = "Home"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.IActionResult Index() on controller MiniEventTicketing.Controllers.HomeController (MiniEventTicketing).
+2026-07-09 01:19:40.420 +07:00 [INF] Executing ViewResult, running view Index.
+2026-07-09 01:19:40.469 +07:00 [INF] Executed ViewResult - view Index executed in 49.2674ms.
+2026-07-09 01:19:40.473 +07:00 [INF] Executed action MiniEventTicketing.Controllers.HomeController.Index (MiniEventTicketing) in 54.6384ms
+2026-07-09 01:19:40.475 +07:00 [INF] Executed endpoint 'MiniEventTicketing.Controllers.HomeController.Index (MiniEventTicketing)'
+2026-07-09 01:19:40.477 +07:00 [INF] HTTP GET / responded 200 in 66.7441 ms
+2026-07-09 01:19:40.479 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/ - 200 null text/html; charset=utf-8 75.0433ms
+2026-07-09 01:19:40.481 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/_framework/aspnetcore-browser-refresh.js - null null
+2026-07-09 01:19:40.481 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/css/site.css?v=duGOLuRVhXojrDNWQDgHnIHlijjNVeJjDsV7NVRLnf0 - null null
+2026-07-09 01:19:40.481 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/js/site.js?v=hRQyftXiu1lLX2P9Ly9xa4gHJgLeR1uGN5qegUobtGo - null null
+2026-07-09 01:19:40.489 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/_framework/aspnetcore-browser-refresh.js - 200 14941 application/javascript; charset=utf-8 7.4945ms
+2026-07-09 01:19:40.495 +07:00 [INF] Sending file. Request path: '/css/site.css'. Physical path: 'C:\Users\domanh\source\repos\Mini Event Ticketing\Mini Event Ticketing\wwwroot\css\site.css'
+2026-07-09 01:19:40.499 +07:00 [INF] Sending file. Request path: '/js/site.js'. Physical path: 'C:\Users\domanh\source\repos\Mini Event Ticketing\Mini Event Ticketing\wwwroot\js\site.js'
+2026-07-09 01:19:40.503 +07:00 [INF] HTTP GET /css/site.css responded 200 in 12.2071 ms
+2026-07-09 01:19:40.504 +07:00 [INF] HTTP GET /js/site.js responded 200 in 6.9554 ms
+2026-07-09 01:19:40.505 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/css/site.css?v=duGOLuRVhXojrDNWQDgHnIHlijjNVeJjDsV7NVRLnf0 - 200 6342 text/css 25.1943ms
+2026-07-09 01:19:40.507 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/js/site.js?v=hRQyftXiu1lLX2P9Ly9xa4gHJgLeR1uGN5qegUobtGo - 200 231 text/javascript 26.1684ms
+2026-07-09 01:19:40.795 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/_vs/browserLink - null null
+2026-07-09 01:19:40.828 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/_vs/browserLink - 200 null text/javascript; charset=UTF-8 33.5296ms
+2026-07-09 01:20:07.915 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/Events - null null
+2026-07-09 01:20:07.926 +07:00 [INF] Executing endpoint 'MiniEventTicketing.Controllers.EventsController.Index (MiniEventTicketing)'
+2026-07-09 01:20:07.936 +07:00 [INF] Route matched with {action = "Index", controller = "Events"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Index(MiniEventTicketing.Common.Pagination.PaginationParameters) on controller MiniEventTicketing.Controllers.EventsController (MiniEventTicketing).
+2026-07-09 01:20:08.091 +07:00 [INF] Executing ViewResult, running view Index.
+2026-07-09 01:20:08.143 +07:00 [INF] Executed ViewResult - view Index executed in 52.3657ms.
+2026-07-09 01:20:08.145 +07:00 [INF] Executed action MiniEventTicketing.Controllers.EventsController.Index (MiniEventTicketing) in 207.1618ms
+2026-07-09 01:20:08.147 +07:00 [INF] Executed endpoint 'MiniEventTicketing.Controllers.EventsController.Index (MiniEventTicketing)'
+2026-07-09 01:20:08.149 +07:00 [INF] HTTP GET /Events responded 200 in 223.9433 ms
+2026-07-09 01:20:08.151 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/Events - 200 null text/html; charset=utf-8 236.5262ms
+2026-07-09 01:20:08.632 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/_framework/aspnetcore-browser-refresh.js - null null
+2026-07-09 01:20:08.632 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/_vs/browserLink - null null
+2026-07-09 01:20:08.637 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/_framework/aspnetcore-browser-refresh.js - 200 14941 application/javascript; charset=utf-8 5.0617ms
+2026-07-09 01:20:08.657 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/_vs/browserLink - 200 null text/javascript; charset=UTF-8 25.1835ms
+2026-07-09 01:20:10.430 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/Events/Detail/03ac212e-529e-4754-b669-08ded8022828 - null null
+2026-07-09 01:20:10.448 +07:00 [INF] Executing endpoint 'MiniEventTicketing.Controllers.EventsController.Detail (MiniEventTicketing)'
+2026-07-09 01:20:10.452 +07:00 [INF] Route matched with {action = "Detail", controller = "Events"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Detail(System.Nullable`1[System.Guid]) on controller MiniEventTicketing.Controllers.EventsController (MiniEventTicketing).
+2026-07-09 01:20:10.514 +07:00 [INF] Executing ViewResult, running view Detail.
+2026-07-09 01:20:10.530 +07:00 [INF] Executed ViewResult - view Detail executed in 16.8104ms.
+2026-07-09 01:20:10.532 +07:00 [INF] Executed action MiniEventTicketing.Controllers.EventsController.Detail (MiniEventTicketing) in 77.6223ms
+2026-07-09 01:20:10.533 +07:00 [INF] Executed endpoint 'MiniEventTicketing.Controllers.EventsController.Detail (MiniEventTicketing)'
+2026-07-09 01:20:10.535 +07:00 [INF] HTTP GET /Events/Detail/03ac212e-529e-4754-b669-08ded8022828 responded 200 in 99.1511 ms
+2026-07-09 01:20:10.538 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/Events/Detail/03ac212e-529e-4754-b669-08ded8022828 - 200 null text/html; charset=utf-8 107.79ms
+2026-07-09 01:20:10.542 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/_framework/aspnetcore-browser-refresh.js - null null
+2026-07-09 01:20:10.542 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/_vs/browserLink - null null
+2026-07-09 01:20:10.546 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/_framework/aspnetcore-browser-refresh.js - 200 14941 application/javascript; charset=utf-8 4.4076ms
+2026-07-09 01:20:10.566 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/_vs/browserLink - 200 null text/javascript; charset=UTF-8 23.7897ms
+2026-07-09 01:20:19.482 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/Events/AdjustStock/e1af9ffe-7dd2-4d3f-61ce-08ded8022832 - null null
+2026-07-09 01:20:19.490 +07:00 [INF] Executing endpoint 'MiniEventTicketing.Controllers.EventsController.AdjustStock (MiniEventTicketing)'
+2026-07-09 01:20:19.496 +07:00 [INF] Route matched with {action = "AdjustStock", controller = "Events"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] AdjustStock(System.Nullable`1[System.Guid]) on controller MiniEventTicketing.Controllers.EventsController (MiniEventTicketing).
+2026-07-09 01:20:19.528 +07:00 [INF] Executing ViewResult, running view AdjustStock.
+2026-07-09 01:20:19.577 +07:00 [INF] Executed ViewResult - view AdjustStock executed in 49.3402ms.
+2026-07-09 01:20:19.579 +07:00 [INF] Executed action MiniEventTicketing.Controllers.EventsController.AdjustStock (MiniEventTicketing) in 79.3341ms
+2026-07-09 01:20:19.581 +07:00 [INF] Executed endpoint 'MiniEventTicketing.Controllers.EventsController.AdjustStock (MiniEventTicketing)'
+2026-07-09 01:20:19.583 +07:00 [INF] HTTP GET /Events/AdjustStock/e1af9ffe-7dd2-4d3f-61ce-08ded8022832 responded 200 in 95.3808 ms
+2026-07-09 01:20:19.586 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/Events/AdjustStock/e1af9ffe-7dd2-4d3f-61ce-08ded8022832 - 200 null text/html; charset=utf-8 104.6395ms
+2026-07-09 01:20:19.590 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/_framework/aspnetcore-browser-refresh.js - null null
+2026-07-09 01:20:19.590 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/_vs/browserLink - null null
+2026-07-09 01:20:19.595 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/_framework/aspnetcore-browser-refresh.js - 200 14941 application/javascript; charset=utf-8 5.2041ms
+2026-07-09 01:20:19.613 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/_vs/browserLink - 200 null text/javascript; charset=UTF-8 23.4899ms
+2026-07-09 01:20:22.742 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/Events/Detail/03ac212e-529e-4754-b669-08ded8022828 - null null
+2026-07-09 01:20:22.749 +07:00 [INF] Executing endpoint 'MiniEventTicketing.Controllers.EventsController.Detail (MiniEventTicketing)'
+2026-07-09 01:20:22.750 +07:00 [INF] Route matched with {action = "Detail", controller = "Events"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Detail(System.Nullable`1[System.Guid]) on controller MiniEventTicketing.Controllers.EventsController (MiniEventTicketing).
+2026-07-09 01:20:22.758 +07:00 [INF] Executing ViewResult, running view Detail.
+2026-07-09 01:20:22.763 +07:00 [INF] Executed ViewResult - view Detail executed in 5.1182ms.
+2026-07-09 01:20:22.765 +07:00 [INF] Executed action MiniEventTicketing.Controllers.EventsController.Detail (MiniEventTicketing) in 12.9065ms
+2026-07-09 01:20:22.767 +07:00 [INF] Executed endpoint 'MiniEventTicketing.Controllers.EventsController.Detail (MiniEventTicketing)'
+2026-07-09 01:20:22.768 +07:00 [INF] HTTP GET /Events/Detail/03ac212e-529e-4754-b669-08ded8022828 responded 200 in 19.8579 ms
+2026-07-09 01:20:22.771 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/Events/Detail/03ac212e-529e-4754-b669-08ded8022828 - 200 null text/html; charset=utf-8 28.604ms
+2026-07-09 01:20:22.775 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/_framework/aspnetcore-browser-refresh.js - null null
+2026-07-09 01:20:22.779 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/_framework/aspnetcore-browser-refresh.js - 200 14941 application/javascript; charset=utf-8 4.2529ms
+2026-07-09 01:21:00.366 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/Bookings/GetTicketTypes?eventId={eventId} - null null
+2026-07-09 01:21:00.376 +07:00 [INF] Executing endpoint 'MiniEventTicketing.Controllers.BookingsController.GetTicketTypes (MiniEventTicketing)'
+2026-07-09 01:21:00.381 +07:00 [INF] Route matched with {action = "GetTicketTypes", controller = "Bookings"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetTicketTypes(System.Guid) on controller MiniEventTicketing.Controllers.BookingsController (MiniEventTicketing).
+2026-07-09 01:21:00.397 +07:00 [INF] Executing StatusCodeResult, setting HTTP status code 404
+2026-07-09 01:21:00.398 +07:00 [INF] Executed action MiniEventTicketing.Controllers.BookingsController.GetTicketTypes (MiniEventTicketing) in 14.6466ms
+2026-07-09 01:21:00.400 +07:00 [INF] Executed endpoint 'MiniEventTicketing.Controllers.BookingsController.GetTicketTypes (MiniEventTicketing)'
+2026-07-09 01:21:00.404 +07:00 [INF] Executing endpoint 'MiniEventTicketing.Controllers.HomeController.StatusCode (MiniEventTicketing)'
+2026-07-09 01:21:00.406 +07:00 [INF] Route matched with {action = "StatusCode", controller = "Home"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.IActionResult StatusCode(Int32) on controller MiniEventTicketing.Controllers.HomeController (MiniEventTicketing).
+2026-07-09 01:21:00.411 +07:00 [INF] Executing ViewResult, running view ProblemDetails.
+2026-07-09 01:21:00.422 +07:00 [INF] Executed ViewResult - view ProblemDetails executed in 11.5784ms.
+2026-07-09 01:21:00.428 +07:00 [INF] Executed action MiniEventTicketing.Controllers.HomeController.StatusCode (MiniEventTicketing) in 20.5979ms
+2026-07-09 01:21:00.429 +07:00 [INF] Executed endpoint 'MiniEventTicketing.Controllers.HomeController.StatusCode (MiniEventTicketing)'
+2026-07-09 01:21:00.430 +07:00 [WRN] HTTP GET /Bookings/GetTicketTypes responded 404 in 55.8030 ms
+2026-07-09 01:21:00.433 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/Bookings/GetTicketTypes?eventId={eventId} - 404 null text/html; charset=utf-8 67.8584ms
+2026-07-09 01:21:00.443 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/_framework/aspnetcore-browser-refresh.js - null null
+2026-07-09 01:21:00.447 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/_framework/aspnetcore-browser-refresh.js - 200 14941 application/javascript; charset=utf-8 4.3376ms
+2026-07-09 01:21:12.859 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/Bookings/GetTicketTypes?eventId={eventId} - null null
+2026-07-09 01:21:12.869 +07:00 [INF] Executing endpoint 'MiniEventTicketing.Controllers.BookingsController.GetTicketTypes (MiniEventTicketing)'
+2026-07-09 01:21:12.870 +07:00 [INF] Route matched with {action = "GetTicketTypes", controller = "Bookings"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetTicketTypes(System.Guid) on controller MiniEventTicketing.Controllers.BookingsController (MiniEventTicketing).
+2026-07-09 01:21:12.878 +07:00 [INF] Executing StatusCodeResult, setting HTTP status code 404
+2026-07-09 01:21:12.879 +07:00 [INF] Executed action MiniEventTicketing.Controllers.BookingsController.GetTicketTypes (MiniEventTicketing) in 7.2997ms
+2026-07-09 01:21:12.881 +07:00 [INF] Executed endpoint 'MiniEventTicketing.Controllers.BookingsController.GetTicketTypes (MiniEventTicketing)'
+2026-07-09 01:21:12.883 +07:00 [INF] Executing endpoint 'MiniEventTicketing.Controllers.HomeController.StatusCode (MiniEventTicketing)'
+2026-07-09 01:21:12.886 +07:00 [INF] Route matched with {action = "StatusCode", controller = "Home"}. Executing controller action with signature Microsoft.AspNetCore.Mvc.IActionResult StatusCode(Int32) on controller MiniEventTicketing.Controllers.HomeController (MiniEventTicketing).
+2026-07-09 01:21:12.890 +07:00 [INF] Executing ViewResult, running view ProblemDetails.
+2026-07-09 01:21:12.895 +07:00 [INF] Executed ViewResult - view ProblemDetails executed in 5.6701ms.
+2026-07-09 01:21:12.898 +07:00 [INF] Executed action MiniEventTicketing.Controllers.HomeController.StatusCode (MiniEventTicketing) in 8.8594ms
+2026-07-09 01:21:12.903 +07:00 [INF] Executed endpoint 'MiniEventTicketing.Controllers.HomeController.StatusCode (MiniEventTicketing)'
+2026-07-09 01:21:12.905 +07:00 [WRN] HTTP GET /Bookings/GetTicketTypes responded 404 in 39.5520 ms
+2026-07-09 01:21:12.908 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/Bookings/GetTicketTypes?eventId={eventId} - 404 null text/html; charset=utf-8 49.5706ms
+2026-07-09 01:21:12.938 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/_framework/aspnetcore-browser-refresh.js - null null
+2026-07-09 01:21:12.943 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/_framework/aspnetcore-browser-refresh.js - 200 14941 application/javascript; charset=utf-8 5.248ms
+2026-07-09 01:21:14.921 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/Events - null null
+2026-07-09 01:21:14.927 +07:00 [INF] Executing endpoint 'MiniEventTicketing.Controllers.EventsController.Index (MiniEventTicketing)'
+2026-07-09 01:21:14.928 +07:00 [INF] Route matched with {action = "Index", controller = "Events"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Index(MiniEventTicketing.Common.Pagination.PaginationParameters) on controller MiniEventTicketing.Controllers.EventsController (MiniEventTicketing).
+2026-07-09 01:21:14.939 +07:00 [INF] Executing ViewResult, running view Index.
+2026-07-09 01:21:14.946 +07:00 [INF] Executed ViewResult - view Index executed in 7.3899ms.
+2026-07-09 01:21:14.948 +07:00 [INF] Executed action MiniEventTicketing.Controllers.EventsController.Index (MiniEventTicketing) in 17.9187ms
+2026-07-09 01:21:14.949 +07:00 [INF] Executed endpoint 'MiniEventTicketing.Controllers.EventsController.Index (MiniEventTicketing)'
+2026-07-09 01:21:14.953 +07:00 [INF] HTTP GET /Events responded 200 in 26.4151 ms
+2026-07-09 01:21:14.955 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/Events - 200 null text/html; charset=utf-8 34.5258ms
+2026-07-09 01:21:14.959 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/_framework/aspnetcore-browser-refresh.js - null null
+2026-07-09 01:21:14.959 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/_vs/browserLink - null null
+2026-07-09 01:21:14.964 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/_framework/aspnetcore-browser-refresh.js - 200 14941 application/javascript; charset=utf-8 5.0528ms
+2026-07-09 01:21:14.982 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/_vs/browserLink - 200 null text/javascript; charset=UTF-8 23.5986ms
+2026-07-09 01:21:17.808 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/Events/Detail/03ac212e-529e-4754-b669-08ded8022828 - null null
+2026-07-09 01:21:17.813 +07:00 [INF] Executing endpoint 'MiniEventTicketing.Controllers.EventsController.Detail (MiniEventTicketing)'
+2026-07-09 01:21:17.814 +07:00 [INF] Route matched with {action = "Detail", controller = "Events"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] Detail(System.Nullable`1[System.Guid]) on controller MiniEventTicketing.Controllers.EventsController (MiniEventTicketing).
+2026-07-09 01:21:17.823 +07:00 [INF] Executing ViewResult, running view Detail.
+2026-07-09 01:21:17.827 +07:00 [INF] Executed ViewResult - view Detail executed in 4.339ms.
+2026-07-09 01:21:17.829 +07:00 [INF] Executed action MiniEventTicketing.Controllers.EventsController.Detail (MiniEventTicketing) in 12.2515ms
+2026-07-09 01:21:17.830 +07:00 [INF] Executed endpoint 'MiniEventTicketing.Controllers.EventsController.Detail (MiniEventTicketing)'
+2026-07-09 01:21:17.831 +07:00 [INF] HTTP GET /Events/Detail/03ac212e-529e-4754-b669-08ded8022828 responded 200 in 18.7451 ms
+2026-07-09 01:21:17.834 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/Events/Detail/03ac212e-529e-4754-b669-08ded8022828 - 200 null text/html; charset=utf-8 26.3651ms
+2026-07-09 01:21:17.841 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/_vs/browserLink - null null
+2026-07-09 01:21:17.841 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/_framework/aspnetcore-browser-refresh.js - null null
+2026-07-09 01:21:17.851 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/_framework/aspnetcore-browser-refresh.js - 200 14941 application/javascript; charset=utf-8 10.4596ms
+2026-07-09 01:21:17.863 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/_vs/browserLink - 200 null text/javascript; charset=UTF-8 22.1949ms
+2026-07-09 01:21:26.385 +07:00 [INF] Request starting HTTP/2 GET https://localhost:7011/Bookings/GetTicketTypes?eventId={03ac212e-529e-4754-b669-08ded8022828} - null null
+2026-07-09 01:21:26.391 +07:00 [INF] Executing endpoint 'MiniEventTicketing.Controllers.BookingsController.GetTicketTypes (MiniEventTicketing)'
+2026-07-09 01:21:26.392 +07:00 [INF] Route matched with {action = "GetTicketTypes", controller = "Bookings"}. Executing controller action with signature System.Threading.Tasks.Task`1[Microsoft.AspNetCore.Mvc.IActionResult] GetTicketTypes(System.Guid) on controller MiniEventTicketing.Controllers.BookingsController (MiniEventTicketing).
+2026-07-09 01:21:26.401 +07:00 [INF] Executing JsonResult, writing value of type 'System.Linq.Enumerable+SelectListIterator`2[[MiniEventTicketing.Models.TicketType, MiniEventTicketing, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[<>f__AnonymousType4`5[[System.Guid, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Decimal, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], MiniEventTicketing, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+2026-07-09 01:21:26.429 +07:00 [INF] Executed action MiniEventTicketing.Controllers.BookingsController.GetTicketTypes (MiniEventTicketing) in 35.365ms
+2026-07-09 01:21:26.431 +07:00 [INF] Executed endpoint 'MiniEventTicketing.Controllers.BookingsController.GetTicketTypes (MiniEventTicketing)'
+2026-07-09 01:21:26.433 +07:00 [INF] HTTP GET /Bookings/GetTicketTypes responded 200 in 42.4400 ms
+2026-07-09 01:21:26.436 +07:00 [INF] Request finished HTTP/2 GET https://localhost:7011/Bookings/GetTicketTypes?eventId={03ac212e-529e-4754-b669-08ded8022828} - 200 null application/json; charset=utf-8 51.2184ms

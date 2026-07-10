@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using MiniEventTicketing.Interfaces;
+using MiniEventTicketing.Interfaces.Repositories;
+using MiniEventTicketing.Interfaces.Services;
 using MiniEventTicketing.ViewModels.Booking;
 using Microsoft.AspNetCore.Authorization;
+using MiniEventTicketing.Common.Constants;
 
 namespace MiniEventTicketing.Controllers;
 
@@ -41,11 +43,6 @@ public class BookingsController(
             // Lỗi nghiệp vụ: không đủ ghế, loại vé không tồn tại...
             ModelState.AddModelError(string.Empty, ex.Message);
         }
-        catch (Exception)
-        {
-            // Lỗi hệ thống: DB error, network...
-            ModelState.AddModelError(string.Empty, "Đã xảy ra lỗi khi đặt vé. Vui lòng thử lại.");
-        }
 
         await PopulateDropdownsAsync(model.EventId);
         return View(model);
@@ -54,29 +51,17 @@ public class BookingsController(
     // GET: /Bookings/Success/5
     public async Task<IActionResult> Success(Guid id)
     {
-        var booking = await bookingService.GetByIdAsync(id);
-        if (booking == null) return NotFound();
-
-        return View(booking);
-    }
-
-    // GET: /Bookings/GetTicketTypes?eventId={eventId}
-    [HttpGet]
-    public async Task<IActionResult> GetTicketTypes(Guid eventId)
-    {
-        var eventVm = await eventService.GetByIdAsync(eventId);
-        if (eventVm == null) return NotFound();
-
-        var ticketTypes = eventVm.TicketTypes.Select(t => new {
-            id = t.Id,
-            name = t.Name,
-            price = t.Price,
-            availableSeats = t.AvailableSeats,
-            totalSeats = t.TotalSeats
-        });
-
-        return Json(ticketTypes);
-    }
+        try
+        {
+            var booking = await bookingService.GetByIdAsync(id);
+            if (booking == null) return NotFound();
+            return View(booking);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
+    }    
 
     // ─── Private Helpers ───────────────────────────────────────────────────────
 

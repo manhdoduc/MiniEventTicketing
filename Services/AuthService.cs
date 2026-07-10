@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using MiniEventTicketing.Common.Constants;
+using Microsoft.AspNetCore.Identity;
 using MiniEventTicketing.Enums;
-using MiniEventTicketing.Interfaces;
+using MiniEventTicketing.Interfaces.Repositories;
+using MiniEventTicketing.Interfaces.Services;
 using MiniEventTicketing.Models;
 using MiniEventTicketing.ViewModels.Auth;
 
@@ -16,13 +18,13 @@ namespace MiniEventTicketing.Services
             if (user is null)
                 throw new InvalidOperationException("Invalid login attempt");
 
-            // PasswordSignInAsync để Identity tự động 
-            // tạo Session Cookie và đính vào HTTP Response Header cho trình duyệt.
+            // PasswordSignInAsync d? Identity t? d?ng 
+            // t?o Session Cookie và dính vào HTTP Response Header cho trình duy?t.
             var result = await signInManager.PasswordSignInAsync(
                 user.Email!,
                 loginUser.Password,
-                isPersistent: false, // true nếu muốn chức năng "Remember me" (ghi nhớ đăng nhập khi tắt trình duyệt)
-                lockoutOnFailure: false // true nếu muốn khóa tài khoản nếu nhập sai nhiều lần
+                isPersistent: false, // true n?u mu?n ch?c nang "Remember me" (ghi nh? dang nh?p khi t?t trình duy?t)
+                lockoutOnFailure: false // true n?u mu?n khóa tài kho?n n?u nh?p sai nhi?u l?n
             );
 
             if (!result.Succeeded)
@@ -54,7 +56,14 @@ namespace MiniEventTicketing.Services
             }
 
             var roleResult = await userManager.AddToRoleAsync(user, RoleNames.User);
+            if (!roleResult.Succeeded)
+            {
+                await userManager.DeleteAsync(user);
+                throw new InvalidOperationException(
+                    "Failed to assign role: " + string.Join(", ", roleResult.Errors.Select(e => e.Description)));
+            }
             return true;
+
         }
     }
 }

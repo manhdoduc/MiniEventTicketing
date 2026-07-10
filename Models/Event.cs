@@ -1,5 +1,4 @@
 using MiniEventTicketing.Enums;
-using System.Net.Sockets;
 
 namespace MiniEventTicketing.Models;
 
@@ -10,7 +9,6 @@ public class Event : BaseEntity
     public string Title { get; set; } = null!;
     public string? Description { get; set; }
     public string? BannerUrl { get; set; }
-    public string? SeatingMapUrl { get; set; }
 
     public Guid VenueId { get; set; }
     public Guid OrganizerId { get; set; }  // FK → AspNetUsers.Id (Guid)

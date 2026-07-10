@@ -3,8 +3,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniEventTicketing.Data;
 using MiniEventTicketing.Models;
-using MiniEventTicketing.Interfaces;
-using MiniEventTicketing.Enums;
+using MiniEventTicketing.Interfaces.Repositories;
+using MiniEventTicketing.Interfaces.Services;
+
+using MiniEventTicketing.ViewModels.Trash;
+using MiniEventTicketing.Common.Constants;
 
 namespace MiniEventTicketing.Controllers;
 
@@ -13,13 +16,13 @@ public class TrashController(ITrashService trashService) : Controller
 {
     public async Task<IActionResult> Index()
     {
-        var deletedEvents = await trashService.GetDeletedEventsAsync();
-        var deletedVenues = await trashService.GetDeletedVenuesAsync();
+        var viewModel = new TrashIndexViewModel
+        {
+            DeletedEvents = await trashService.GetDeletedEventsAsync(),
+            DeletedVenues = await trashService.GetDeletedVenuesAsync()
+        };
         
-        ViewBag.DeletedEvents = deletedEvents;
-        ViewBag.DeletedVenues = deletedVenues;
-
-        return View();
+        return View(viewModel);
     }
 
     [HttpPost]

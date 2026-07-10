@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using MiniEventTicketing.Data;
-using MiniEventTicketing.Interfaces;
+using MiniEventTicketing.Interfaces.Repositories;
+using MiniEventTicketing.Interfaces.Services;
 using MiniEventTicketing.Models;
 
 namespace MiniEventTicketing.Repositories;
@@ -38,29 +39,25 @@ public class TrashRepository(ApplicationDbContext context) : ITrashRepository
             .FirstOrDefaultAsync(v => v.Id == id);
     }
 
-    public async Task RestoreEventAsync(Event eventEntity)
+    public void RestoreEvent(Event eventEntity)
     {
         eventEntity.IsDeleted = false;
         eventEntity.DeletedAt = null;
-        await context.SaveChangesAsync();
     }
 
-    public async Task ForceDeleteEventAsync(Event eventEntity)
+    public void ForceDeleteEvent(Event eventEntity)
     {
         context.Events.Remove(eventEntity);
-        await context.SaveChangesAsync();
     }
 
-    public async Task RestoreVenueAsync(Venue venueEntity)
+    public void RestoreVenue(Venue venueEntity)
     {
         venueEntity.IsDeleted = false;
         venueEntity.DeletedAt = null;
-        await context.SaveChangesAsync();
     }
 
-    public async Task ForceDeleteVenueAsync(Venue venueEntity)
+    public void ForceDeleteVenue(Venue venueEntity)
     {
         context.Venues.Remove(venueEntity);
-        await context.SaveChangesAsync();
     }
 }

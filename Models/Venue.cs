@@ -9,7 +9,9 @@ public class Venue : BaseEntity
     public int Capacity { get; set; }
     public int TotalSeats { get; set; }
     public string? Description { get; set; }
+    
+    public string? ImageUrl { get; set; }
 
-    // Navigation
+    // Dùng cho Optimistic Concurrency
     public ICollection<Event> Events { get; set; } = [];
 }

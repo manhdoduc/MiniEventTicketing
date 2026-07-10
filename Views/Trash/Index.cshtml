@@ -1,7 +1,7 @@
+@model MiniEventTicketing.ViewModels.Trash.TrashIndexViewModel
+
 @{
     ViewData["Title"] = "Thùng rác";
-    var deletedEvents = ViewBag.DeletedEvents as IEnumerable<MiniEventTicketing.Models.Event>;
-    var deletedVenues = ViewBag.DeletedVenues as IEnumerable<MiniEventTicketing.Models.Venue>;
 }
 
 <div class="container py-4">
@@ -27,7 +27,7 @@
     <div class="tab-content" id="trashTabsContent">
         <!-- Events Tab -->
         <div class="tab-pane fade show active" id="events" role="tabpanel" aria-labelledby="events-tab">
-            @if (deletedEvents != null && deletedEvents.Any())
+            @if (Model.DeletedEvents != null && Model.DeletedEvents.Any())
             {
                 <div class="table-responsive">
                     <table class="table table-hover align-middle">
@@ -40,14 +40,14 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach (var e in deletedEvents)
+                            @foreach (var e in Model.DeletedEvents)
                             {
                                 <tr>
                                     <td>
                                         <div class="fw-bold">@e.Title</div>
                                         <div class="text-muted small">@e.EventCode</div>
                                     </td>
-                                    <td>@e.Venue?.Name</td>
+                                    <td>@e.VenueName</td>
                                     <td>@e.DeletedAt?.ToString("dd/MM/yyyy HH:mm")</td>
                                     <td class="text-end">
                                         <form asp-action="RestoreEvent" asp-route-id="@e.Id" method="post" class="d-inline">
@@ -75,7 +75,7 @@
 
         <!-- Venues Tab -->
         <div class="tab-pane fade" id="venues" role="tabpanel" aria-labelledby="venues-tab">
-            @if (deletedVenues != null && deletedVenues.Any())
+            @if (Model.DeletedVenues != null && Model.DeletedVenues.Any())
             {
                 <div class="table-responsive">
                     <table class="table table-hover align-middle">
@@ -89,7 +89,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach (var v in deletedVenues)
+                            @foreach (var v in Model.DeletedVenues)
                             {
                                 <tr>
                                     <td>

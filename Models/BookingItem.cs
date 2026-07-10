@@ -1,3 +1,5 @@
+using System.ComponentModel;
+
 namespace MiniEventTicketing.Models;
 public class BookingItem : BaseEntity
 {
@@ -7,6 +9,8 @@ public class BookingItem : BaseEntity
 
     public int Quantity { get; set; }
     public decimal UnitPrice { get; set; }   // snapshot giá lúc đặt — không FK sang TicketType.Price
+
+    [System.ComponentModel.DataAnnotations.Schema.NotMapped]
     public decimal SubTotal => UnitPrice * Quantity;
 
     // Navigation

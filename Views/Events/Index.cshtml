@@ -22,7 +22,7 @@
             <a asp-action="Search" class="btn btn-outline-primary">
                 🔍 Tìm kiếm
             </a>
-            @if (User.IsInRole(MiniEventTicketing.Enums.RoleNames.Administrator) || User.IsInRole(MiniEventTicketing.Enums.RoleNames.Organizer))
+            @if (User.IsInRole(RoleNames.Administrator) || User.IsInRole(RoleNames.Organizer))
             {
                 <a asp-action="Create" class="btn btn-primary">
                     + Tạo Event
@@ -111,7 +111,7 @@
                                    class="btn btn-sm btn-outline-primary flex-fill">
                                     Chi tiết
                                 </a>
-                                @if (User.IsInRole(MiniEventTicketing.Enums.RoleNames.Administrator) || User.IsInRole(MiniEventTicketing.Enums.RoleNames.Organizer))
+                                @if (User.IsInRole(RoleNames.Administrator) || User.IsInRole(RoleNames.Organizer))
                                 {
                                     <a asp-action="Edit" asp-route-id="@evt.Id"
                                        class="btn btn-sm btn-outline-secondary">✏️</a>

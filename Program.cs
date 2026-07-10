@@ -5,11 +5,14 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using MiniEventTicketing.Data;
-using MiniEventTicketing.Interfaces;
+using MiniEventTicketing.Interfaces.Repositories;
+using MiniEventTicketing.Interfaces.Services;
 using MiniEventTicketing.Models;
 using MiniEventTicketing.Options;
 using MiniEventTicketing.Repositories;
 using MiniEventTicketing.Services;
+using MiniEventTicketing.Services.Storage;
+using MiniEventTicketing.Interfaces.Storage;
 using MiniEventTicketing.Validations;
 using Serilog;
 using Serilog.Events;
@@ -21,7 +24,7 @@ Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Override("Microsoft.EntityFrameworkCore", LogEventLevel.Warning)
     .Enrich.FromLogContext()
     .WriteTo.Console()
-    .WriteTo.File("logs/log-.txt", rollingInterval: RollingInterval.Day)
+    .WriteTo.File("logs/lab05-.txt", rollingInterval: RollingInterval.Day)
     .CreateBootstrapLogger();
 
 try
@@ -59,6 +62,8 @@ try
     builder.Services.AddScoped<IVenueService, VenueService>();
     builder.Services.AddScoped<IEventRepository, EventRepository>();
     builder.Services.AddScoped<IEventService, EventService>();
+    builder.Services.AddScoped<ITicketTypeRepository, TicketTypeRepository>();
+    builder.Services.AddScoped<ITicketTypeService, TicketTypeService>();
     builder.Services.AddScoped<IBookingRepository, BookingRepository>();
     builder.Services.AddScoped<IBookingService, BookingService>();
     builder.Services.AddScoped<ITrashRepository, TrashRepository>();
@@ -67,6 +72,8 @@ try
     builder.Services.AddScoped<IAuditLogService, AuditLogService>();
     builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
     builder.Services.AddScoped<IDashboardService, DashboardService>();
+    builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+    builder.Services.AddScoped<IStorageServices, LocalStorageServices>();
 
     // Configure Identity
     builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>()
@@ -84,7 +91,7 @@ try
 
     // Add HttpContextAccessor and Auth/User Services
     builder.Services.AddHttpContextAccessor();
-    builder.Services.AddScoped<ICurrentUserService, CurrentUserServices>();
+    builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
     builder.Services.AddScoped<IAuthService, AuthService>();
 
     builder.Services.AddProblemDetails(options =>

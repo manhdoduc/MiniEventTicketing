@@ -1,8 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using MiniEventTicketing.Enums;
-
+using MiniEventTicketing.Common.Constants;
 using MiniEventTicketing.Models;
 
 namespace MiniEventTicketing.Data.Configurations;

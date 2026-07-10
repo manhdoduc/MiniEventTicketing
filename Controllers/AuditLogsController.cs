@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MiniEventTicketing.Enums;
-using MiniEventTicketing.Interfaces;
+using MiniEventTicketing.Common.Constants;
+using MiniEventTicketing.Interfaces.Repositories;
+using MiniEventTicketing.Interfaces.Services;
 using MiniEventTicketing.ViewModels.AuditLog;
 
 namespace MiniEventTicketing.Controllers;

@@ -1,9 +1,10 @@
-using MiniEventTicketing.Interfaces;
+using MiniEventTicketing.Interfaces.Repositories;
+using MiniEventTicketing.Interfaces.Services;
 using System.Security.Claims;
 
 namespace MiniEventTicketing.Services;
 
-public class CurrentUserServices(IHttpContextAccessor httpContextAccessor) : ICurrentUserService
+public class CurrentUserService(IHttpContextAccessor httpContextAccessor) : ICurrentUserService
 {
     public Guid UserId
     {

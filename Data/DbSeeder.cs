@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using MiniEventTicketing.Enums;
 using MiniEventTicketing.Models;
 using Microsoft.AspNetCore.Identity;
+using MiniEventTicketing.Common.Constants;
 namespace MiniEventTicketing.Data;
 
 /// <summary>

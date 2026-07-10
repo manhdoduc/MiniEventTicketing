@@ -15,7 +15,7 @@
                 <span class="ms-2 badge bg-secondary">@Model.Metadata.TotalCount mục</span>
             </p>
         </div>
-        @if (User.IsInRole(MiniEventTicketing.Enums.RoleNames.Administrator) || User.IsInRole(MiniEventTicketing.Enums.RoleNames.Organizer))
+        @if (User.IsInRole(RoleNames.Administrator) || User.IsInRole(RoleNames.Organizer))
         {
             <a asp-action="Create" class="btn btn-primary">+ Thêm Venue</a>
         }
@@ -61,7 +61,7 @@
                                     <div class="d-flex gap-1 justify-content-end">
                                         <a asp-action="Details" asp-route-id="@v.Id"
                                            class="btn btn-sm btn-outline-primary">Chi tiết</a>
-                                        @if (User.IsInRole(MiniEventTicketing.Enums.RoleNames.Administrator) || User.IsInRole(MiniEventTicketing.Enums.RoleNames.Organizer))
+                                        @if (User.IsInRole(RoleNames.Administrator) || User.IsInRole(RoleNames.Organizer))
                                         {
                                             <a asp-action="Edit" asp-route-id="@v.Id"
                                                class="btn btn-sm btn-outline-secondary">✏️</a>

@@ -1,15 +1,25 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging;
+using Microsoft.IdentityModel.Tokens;
 using MiniEventTicketing.Common;
+using MiniEventTicketing.Common.fillter;
 using MiniEventTicketing.Common.Pagination;
 using MiniEventTicketing.Enums;
-using MiniEventTicketing.Interfaces;
+using MiniEventTicketing.Interfaces.Repositories;
+using MiniEventTicketing.Interfaces.Services;
+using MiniEventTicketing.Interfaces.Storage;
 using MiniEventTicketing.Models;
-using MiniEventTicketing.Options;
 using MiniEventTicketing.ViewModels.Event;
-using Serilog;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace MiniEventTicketing.Services;
 
-public class EventService(IEventRepository eventRepository, ICurrentUserService currentUser) : IEventService
+public class EventService(
+    IEventRepository eventRepository,
+    IUnitOfWork unitOfWork,
+    ICurrentUserService currentUser, 
+    ILogger<EventService> logger,
+    IStorageServices storageService) : IEventService
 {
     public Task<PageResult<EventViewModel>> GetPagedAsync(PaginationParameters pagination)
     {
@@ -63,7 +73,6 @@ public class EventService(IEventRepository eventRepository, ICurrentUserService 
             Title = model.Title,
             Description = model.Description,
             BannerUrl = model.BannerUrl,
-            SeatingMapUrl = model.SeatingMapUrl,
             VenueId = model.VenueId,
             OrganizerId = currentUser.UserId,
             StartDate = model.StartDate,
@@ -78,9 +87,10 @@ public class EventService(IEventRepository eventRepository, ICurrentUserService 
                 AvailableSeats = t.TotalSeats // Khởi tạo số ghế khả dụng bằng tổng số ghế
             }).ToList() ?? new List<TicketType>()
         };
-        await eventRepository.AddAsync(eventEntity);
+        eventRepository.Add(eventEntity);
+        await unitOfWork.SaveChangesAsync();
 
-        Log.Information("User {UserId} created event {EventId} with title '{EventTitle}'", currentUser.UserId, eventEntity.Id, eventEntity.Title);
+        logger.LogInformation("User {UserId} created event {EventId} with title '{EventTitle}'", currentUser.UserId, eventEntity.Id, eventEntity.Title);
 
         // Fetch lại với relations để trả về ViewModel đầy đủ
         var created = await eventRepository.GetByIdAsync(eventEntity.Id);
@@ -95,21 +105,20 @@ public class EventService(IEventRepository eventRepository, ICurrentUserService 
         eventEntity.Title = model.Title;
         eventEntity.Description = model.Description;
         eventEntity.BannerUrl = model.BannerUrl;
-        eventEntity.SeatingMapUrl = model.SeatingMapUrl;
         eventEntity.VenueId = model.VenueId;
         eventEntity.StartDate = model.StartDate;
         eventEntity.EndDate = model.EndDate;
         eventEntity.Status = model.Status;
-        eventEntity.RowVersion = model.RowVersion;
 
         try
         {
-            await eventRepository.UpdateAsync(eventEntity);
-            Log.Information("User {UserId} updated event {EventId} with title '{EventTitle}'", currentUser.UserId, eventEntity.Id, eventEntity.Title);
+            eventRepository.Update(eventEntity, model.RowVersion);
+            await unitOfWork.SaveChangesAsync();
+            logger.LogInformation("User {UserId} updated event {EventId} with title '{EventTitle}'", currentUser.UserId, eventEntity.Id, eventEntity.Title);
         }
         catch (Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException)
         {
-            Log.Warning("User {UserId} attempted to update event {EventId} but it was modified by another user.", currentUser.UserId, eventEntity.Id);
+            logger.LogWarning("User {UserId} attempted to update event {EventId} but it was modified by another user.", currentUser.UserId, eventEntity.Id);
             throw new InvalidOperationException("The event was modified by another user. Please refresh and try again.");
         }
         
@@ -121,8 +130,9 @@ public class EventService(IEventRepository eventRepository, ICurrentUserService 
         var eventEntity = await eventRepository.GetByIdTrackedAsync(id);
         if (eventEntity == null) return false;
 
-        await eventRepository.DeleteAsync(eventEntity);
-        Log.Information("User {UserId} deleted event {EventId} with title '{EventTitle}'", currentUser.UserId, eventEntity.Id, eventEntity.Title);
+        eventRepository.Delete(eventEntity);
+        await unitOfWork.SaveChangesAsync();
+        logger.LogInformation("User {UserId} deleted event {EventId} with title '{EventTitle}'", currentUser.UserId, eventEntity.Id, eventEntity.Title);
         return true;
     }
 
@@ -156,65 +166,77 @@ public class EventService(IEventRepository eventRepository, ICurrentUserService 
         return query.ToPageResultAsync(request);
     }
 
-    public async Task<AdjustStockViewModel?> GetAdjustStockViewModelAsync(Guid ticketTypeId)
+
+    public async Task<string> UploadBannerAsync(IFormFile file, Guid eventId)
     {
-        var ticketType = await eventRepository.GetTicketTypeByIdAsync(ticketTypeId);
-        if (ticketType == null) return null;
+        // 1. Check if the user exists
+        Guid userId = currentUser.UserId;// Override the userId with the current user's ID to ensure users can only upload their own avatars
+        string userIdString = userId.ToString();
 
-        return new AdjustStockViewModel
-        {
-            TicketTypeId = ticketType.Id,
-            EventId = ticketType.EventId,
-            EventTitle = ticketType.Event?.Title ?? string.Empty,
-            TicketTypeName = ticketType.Name,
-            CurrentTotalSeats = ticketType.TotalSeats,
-            CurrentAvailableSeats = ticketType.AvailableSeats,
-            AdjustAmount = 0,
-            RowVersion = ticketType.RowVersion
-        };
-    }
+        var eventImg = await eventRepository.GetByIdTrackedAsync(eventId);
+        if (eventImg is null)
+            throw new InvalidOperationException("Event not found");
 
-    public async Task<bool> AdjustStockAsync(AdjustStockViewModel model)
-    {
-        var ticketType = await eventRepository.GetTicketTypeByIdTrackedAsync(model.TicketTypeId);
-        if (ticketType == null) return false;
-
-        if (ticketType.TotalSeats + model.AdjustAmount < 0)
+        // 2. Upload file mới
+        var uploadResult = await storageService.UploadImageAsync(file, userIdString, "banners", 500, 500);
+        if (uploadResult.IsNullOrEmpty())
         {
-            throw new InvalidOperationException("Tổng số lượng ghế sau khi điều chỉnh không được nhỏ hơn 0.");
-        }
-        
-        if (ticketType.AvailableSeats + model.AdjustAmount < 0)
-        {
-            throw new InvalidOperationException("Số lượng ghế khả dụng sau khi điều chỉnh không được nhỏ hơn 0.");
+            throw new InvalidOperationException("File upload failed");
         }
 
-        // Validate Venue Capacity
-        if (ticketType.Event?.Venue != null && model.AdjustAmount > 0)
-        {
-            var venueCapacity = ticketType.Event.Venue.TotalSeats;
-            var currentTotalTicketSeats = ticketType.Event.TicketTypes.Sum(t => t.TotalSeats);
-            if (currentTotalTicketSeats + model.AdjustAmount > venueCapacity)
-            {
-                throw new InvalidOperationException($"Điều chỉnh vượt quá sức chứa. Tổng số vé: {currentTotalTicketSeats + model.AdjustAmount}, Sức chứa địa điểm: {venueCapacity}");
-            }
-        }
+        var ImgUrl = uploadResult;
 
-        ticketType.TotalSeats += model.AdjustAmount;
-        ticketType.AvailableSeats += model.AdjustAmount;
+        // Lưu lại link cũ để xóa sau
+        var oldAvatarUrl = eventImg.BannerUrl;
 
+        // 3. Cập nhật link mới vào DB
+        eventImg.BannerUrl = ImgUrl;
         try
         {
-            await eventRepository.UpdateTicketTypeAsync(ticketType, model.RowVersion);
-            Log.Information("User {UserId} adjusted stock for TicketType {TicketTypeId}. Change: {ChangeAmount}, New Total: {TotalSeats}, New Available: {AvailableSeats}", 
-                currentUser.UserId, ticketType.Id, model.AdjustAmount, ticketType.TotalSeats, ticketType.AvailableSeats);
+            eventRepository.Update(eventImg, eventImg.RowVersion);
+            await unitOfWork.SaveChangesAsync();
         }
-        catch (Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException)
+        catch (Exception)
         {
-            Log.Warning("User {UserId} attempted to adjust stock for TicketType {TicketTypeId} but it was modified by another user.", currentUser.UserId, ticketType.Id);
-            throw new InvalidOperationException("Thông tin vé đã bị thay đổi bởi người dùng khác. Vui lòng tải lại trang và thử lại.");
+            // 4. Nếu DB lỗi -> Xóa file MỚI (Rollback)
+            await storageService.DeleteFile(ImgUrl);
+            throw new InvalidOperationException("Failed to update event avatar in the database");
         }
 
+        // 5. Nếu DB THÀNH CÔNG -> Lúc này mới xóa file CŨ (Dọn rác)
+        if (!string.IsNullOrEmpty(oldAvatarUrl))
+        {
+            // Thêm ! để báo cho VS biết oldAvatarUrl chắc chắn không null ở đây
+            await storageService.DeleteFile(oldAvatarUrl!);
+        }
+
+        // Trả về link ảnh mới để Frontend hiển thị luôn, đừng trả về text "Success"
+        return ImgUrl;
+    }
+
+    public async Task<string> GetImageUrlAsync(Guid eventId)
+    {
+        var eventImg = await eventRepository.GetByIdAsync(eventId);
+        if (eventImg == null)
+            throw new InvalidOperationException("Event not found");
+        return eventImg.BannerUrl ?? string.Empty;
+    }
+
+    public async Task<bool> DeleteImageAsync(Guid eventId)
+    {
+        var eventImg = await eventRepository.GetByIdTrackedAsync(eventId);
+        if (eventImg == null)
+            throw new InvalidOperationException("Event not found");
+
+        var oldAvatarUrl = eventImg.BannerUrl;
+        if (string.IsNullOrEmpty(oldAvatarUrl))
+            throw new InvalidOperationException("No image to remove.");
+
+        eventImg.BannerUrl = null;
+        eventRepository.Update(eventImg, eventImg.RowVersion);
+        await unitOfWork.SaveChangesAsync();
+
+        await storageService.DeleteFile(oldAvatarUrl);
         return true;
     }
 
@@ -246,11 +268,11 @@ public class EventService(IEventRepository eventRepository, ICurrentUserService 
         })
     };
 
-    /// <summary>Sinh EventCode theo format EVT-YYYYMMDD-XXXX (random 4 ký tự)</summary>
+    /// <summary>Sinh EventCode theo format EVT-YYYYMMDD-XXXXXXXX (random 8 ký tự)</summary>
     private static string GenerateEventCode()
     {
         var datePart = DateTime.UtcNow.ToString("yyyyMMdd");
-        var randomPart = Guid.NewGuid().ToString("N")[..4].ToUpper();
+        var randomPart = Guid.NewGuid().ToString("N")[..8].ToUpper();
         return $"EVT-{datePart}-{randomPart}";
     }
 }

@@ -3,14 +3,17 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using MiniEventTicketing.Common.Pagination;
 using MiniEventTicketing.ViewModels.Event;
 using Microsoft.AspNetCore.Authorization;
-using MiniEventTicketing.Enums;
-using MiniEventTicketing.Interfaces;
-using MiniEventTicketing.Options;
+using MiniEventTicketing.Interfaces.Repositories;
+using MiniEventTicketing.Interfaces.Services;
+using MiniEventTicketing.Common.fillter;
+using MiniEventTicketing.Common.Constants;
+using MiniEventTicketing.ViewModels.Shared;
 
 namespace MiniEventTicketing.Controllers;
 
 public class EventsController(
     IEventService eventService,
+    ITicketTypeService ticketTypeService,
     IVenueService venueService,
     IBookingService bookingService) : Controller
 {
@@ -57,27 +60,9 @@ public class EventsController(
     {
         if (ModelState.IsValid)
         {
-            // Kiểm tra tổng số ghế của các loại vé không vượt quá sức chứa của địa điểm
-            var venue = await venueService.GetByIdAsync(model.VenueId);
-            if (venue != null)
-            {
-                var totalTicketSeats = model.TicketTypes?.Sum(t => t.TotalSeats) ?? 0;
-                if (totalTicketSeats > venue.TotalSeats)
-                {
-                    ModelState.AddModelError(string.Empty, $"Tổng số lượng vé phát hành ({totalTicketSeats}) vượt quá sức chứa của địa điểm ({venue.TotalSeats}).");
-                }
-                else if (model.TicketTypes == null || model.TicketTypes.Count == 0)
-                {
-                    ModelState.AddModelError(string.Empty, "Vui lòng thêm ít nhất một loại vé cho sự kiện.");
-                }
-            }
-
-            if (ModelState.IsValid)
-            {
-                await eventService.CreateAsync(model);
-                TempData["Success"] = "Tạo sự kiện thành công!";
-                return RedirectToAction(nameof(Index));
-            }
+            await eventService.CreateAsync(model);
+            TempData["Success"] = "Tạo sự kiện thành công!";
+            return RedirectToAction(nameof(Index));
         }
 
         await PopulateVenueDropdownAsync(model.VenueId);
@@ -169,7 +154,7 @@ public class EventsController(
     {
         if (id == null) return NotFound();
 
-        var model = await eventService.GetAdjustStockViewModelAsync(id.Value);
+        var model = await ticketTypeService.GetAdjustStockViewModelAsync(id.Value);
         if (model == null) return NotFound();
 
         return View("AdjustStock", model);
@@ -187,7 +172,7 @@ public class EventsController(
         {
             try
             {
-                var result = await eventService.AdjustStockAsync(model);
+                var result = await ticketTypeService.AdjustStockAsync(model);
                 if (!result) return NotFound();
 
                 TempData["Success"] = "Điều chỉnh số lượng ghế thành công!";
@@ -200,6 +185,42 @@ public class EventsController(
         }
 
         return View("AdjustStock", model);
+    }
+
+    // ─── Banner Image Actions ───────────────────────────────────────────────────
+
+    // POST: /Events/{id}/UploadBanner  (tương đương PUT /avatar ở API)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
+    public async Task<IActionResult> UploadBanner(Guid id, [FromForm] UploadImageDto dto)
+    {
+        try
+        {
+            var url = await eventService.UploadBannerAsync(dto.File, id);
+            return Json(new { success = true, url });
+        }
+        catch (Exception ex)
+        {
+            return Json(new { success = false, message = ex.Message });
+        }
+    }
+
+    // POST: /Events/{id}/DeleteBanner  (tương đương DELETE /avatar ở API)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
+    public async Task<IActionResult> DeleteBanner(Guid id)
+    {
+        try
+        {
+            await eventService.DeleteImageAsync(id);
+            return Json(new { success = true });
+        }
+        catch (Exception ex)
+        {
+            return Json(new { success = false, message = ex.Message });
+        }
     }
 
     // ─── Private Helpers ───────────────────────────────────────────────────────

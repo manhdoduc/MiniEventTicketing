@@ -58,3 +58,5 @@ wwwroot\lib\jquery\dist\jquery.js
 wwwroot\lib\jquery\dist\jquery.min.js
 wwwroot\lib\jquery\dist\jquery.min.map
 wwwroot\lib\jquery\LICENSE.txt
+wwwroot\uploads\banners\1b4c4dad-98df-41ed-a35d-e2b203b53800\1783672483_fb153781.jpg
+wwwroot\uploads\banners\1b4c4dad-98df-41ed-a35d-e2b203b53800\1783672829_1441d4ea.jpg

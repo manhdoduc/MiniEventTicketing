@@ -16,9 +16,6 @@ public class EventCreateViewModel
     [Display(Name = "URL Banner")]
     public string? BannerUrl { get; set; }
 
-    [Display(Name = "URL Sơ đồ chỗ ngồi")]
-    public string? SeatingMapUrl { get; set; }
-
     [Required(ErrorMessage = "Vui lòng chọn địa điểm")]
     [Display(Name = "Địa điểm")]
     public Guid VenueId { get; set; }

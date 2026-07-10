@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
-using MiniEventTicketing.Enums;
+using MiniEventTicketing.Common.Constants;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 

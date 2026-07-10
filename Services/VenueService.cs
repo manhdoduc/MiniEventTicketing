@@ -1,13 +1,20 @@
+using Microsoft.Extensions.Logging;
 using MiniEventTicketing.Common;
 using MiniEventTicketing.Common.Pagination;
-using MiniEventTicketing.Interfaces;
+using MiniEventTicketing.Interfaces.Repositories;
+using MiniEventTicketing.Interfaces.Services;
 using MiniEventTicketing.Models;
+using MiniEventTicketing.Interfaces.Storage;
 using MiniEventTicketing.ViewModels.Venue;
-using Serilog;
 
 namespace MiniEventTicketing.Services;
 
-public class VenueService(IVenueRepository venueRepository, ICurrentUserService currentUser) : IVenueService
+public class VenueService(
+    IVenueRepository venueRepository, 
+    IUnitOfWork unitOfWork,
+    ICurrentUserService currentUser, 
+    IStorageServices storageService,
+    ILogger<VenueService> logger) : IVenueService
 {
     public Task<PageResult<VenueViewModel>> GetPagedAsync(PaginationParameters pagination)
     {
@@ -20,6 +27,7 @@ public class VenueService(IVenueRepository venueRepository, ICurrentUserService 
             Capacity    = v.Capacity,
             TotalSeats  = v.TotalSeats,
             Description = v.Description,
+            ImageUrl    = v.ImageUrl,
             RowVersion  = v.RowVersion
         });
         return query.ToPageResultAsync(pagination);
@@ -37,6 +45,7 @@ public class VenueService(IVenueRepository venueRepository, ICurrentUserService 
             Capacity = v.Capacity,
             TotalSeats = v.TotalSeats,
             Description = v.Description,
+            ImageUrl = v.ImageUrl,
             RowVersion = v.RowVersion
         });
     }
@@ -55,6 +64,7 @@ public class VenueService(IVenueRepository venueRepository, ICurrentUserService 
             Capacity = venue.Capacity,
             TotalSeats = venue.TotalSeats,
             Description = venue.Description,
+            ImageUrl = venue.ImageUrl,
             RowVersion = venue.RowVersion
         };
     }
@@ -71,9 +81,10 @@ public class VenueService(IVenueRepository venueRepository, ICurrentUserService 
             Description = model.Description
         };
 
-        await venueRepository.AddAsync(venue);
+        venueRepository.Add(venue);
+        await unitOfWork.SaveChangesAsync();
 
-        Log.Information("Created new venue {VenueId} with name '{VenueName}'", venue.Id, venue.Name);
+        logger.LogInformation("Created new venue {VenueId} with name '{VenueName}'", venue.Id, venue.Name);
 
         return new VenueViewModel
         {
@@ -84,13 +95,14 @@ public class VenueService(IVenueRepository venueRepository, ICurrentUserService 
             Capacity = venue.Capacity,
             TotalSeats = venue.TotalSeats,
             Description = venue.Description,
+            ImageUrl = venue.ImageUrl,
             RowVersion = venue.RowVersion
         };
     }
 
     public async Task<bool> UpdateAsync(VenueUpdateViewModel model)
     {
-        var venue = await venueRepository.GetByIdAsync(model.Id);
+        var venue = await venueRepository.GetByIdTrackedAsync(model.Id);
         if (venue == null) return false;
 
         venue.Name = model.Name;
@@ -99,16 +111,16 @@ public class VenueService(IVenueRepository venueRepository, ICurrentUserService 
         venue.Capacity = model.Capacity;
         venue.TotalSeats = model.TotalSeats;
         venue.Description = model.Description;
-        venue.RowVersion = model.RowVersion;
 
         try
         {
-            await venueRepository.UpdateAsync(venue);
-            Log.Information("Updated venue {VenueId} with name '{VenueName}'", venue.Id, venue.Name);
+            venueRepository.Update(venue, model.RowVersion);
+            await unitOfWork.SaveChangesAsync();
+            logger.LogInformation("Updated venue {VenueId} with name '{VenueName}'", venue.Id, venue.Name);
         }
         catch (Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException)
         {
-            Log.Warning("User {UserId} attempted to update venue {VenueId} but it was modified by another user.", currentUser.UserId, venue.Id);
+            logger.LogWarning("User {UserId} attempted to update venue {VenueId} but it was modified by another user.", currentUser.UserId, venue.Id);
             throw new InvalidOperationException("The venue was modified by another user. Please refresh and try again.");
         }
         
@@ -117,15 +129,79 @@ public class VenueService(IVenueRepository venueRepository, ICurrentUserService 
 
     public async Task<bool> DeleteAsync(Guid id)
     {
-        var venue = await venueRepository.GetByIdAsync(id);
+        var venue = await venueRepository.GetByIdTrackedAsync(id);
         if (venue == null) return false;
 
         // Note: Optional check if events exist before deleting could be added here
         
-        await venueRepository.DeleteAsync(venue);
+        venueRepository.Delete(venue);
+        await unitOfWork.SaveChangesAsync();
 
-        Log.Information("Deleted venue {VenueId} with name '{VenueName}'", venue.Id, venue.Name);
+        logger.LogInformation("Deleted venue {VenueId} with name '{VenueName}'", venue.Id, venue.Name);
 
         return true;
+    }
+
+    public async Task<string> UploadImageAsync(Microsoft.AspNetCore.Http.IFormFile file, Guid venueId)
+    {
+        Guid userId = currentUser.UserId;
+        string userIdString = userId.ToString();
+
+        var venue = await venueRepository.GetByIdTrackedAsync(venueId);
+        if (venue is null)
+            throw new InvalidOperationException("Venue not found");
+
+        var uploadResult = await storageService.UploadImageAsync(file, userIdString, "images_venues", 500, 500);
+        if (string.IsNullOrEmpty(uploadResult))
+        {
+            throw new InvalidOperationException("File upload failed");
+        }
+
+        var ImgUrl = uploadResult;
+        var oldImageUrl = venue.ImageUrl;
+
+        venue.ImageUrl = ImgUrl;
+        try
+        {
+            venueRepository.Update(venue, venue.RowVersion);
+            await unitOfWork.SaveChangesAsync();
+        }
+        catch (Exception)
+        {
+            await storageService.DeleteFile(ImgUrl);
+            throw new InvalidOperationException("Failed to update venue image in the database");
+        }
+
+        if (!string.IsNullOrEmpty(oldImageUrl))
+        {
+            await storageService.DeleteFile(oldImageUrl);
+        }
+
+        return ImgUrl;
+    }
+
+    public async Task<bool> DeleteImageAsync(Guid venueId)
+    {
+        var venue = await venueRepository.GetByIdTrackedAsync(venueId);
+        if (venue == null)
+            throw new InvalidOperationException("Venue not found");
+
+        if (string.IsNullOrEmpty(venue.ImageUrl))
+            return true;
+
+        var imageUrl = venue.ImageUrl;
+        venue.ImageUrl = null;
+
+        try
+        {
+            venueRepository.Update(venue, venue.RowVersion);
+            await unitOfWork.SaveChangesAsync();
+            await storageService.DeleteFile(imageUrl);
+            return true;
+        }
+        catch (Exception)
+        {
+            throw new InvalidOperationException("Failed to delete venue image");
+        }
     }
 }

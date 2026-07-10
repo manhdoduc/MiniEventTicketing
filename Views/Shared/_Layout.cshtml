@@ -42,7 +42,7 @@
                     </li>
 
                     @* ── Menu dành riêng cho Admin ── *@
-                    @if (User.IsInRole(MiniEventTicketing.Enums.RoleNames.Administrator))
+                    @if (User.IsInRole(RoleNames.Administrator))
                     {
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle text-warning fw-bold" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -50,7 +50,6 @@
                             </a>
                             <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="adminDropdown">
                                 <li><a class="dropdown-item" asp-controller="Dashboard" asp-action="Index">📊 Dashboard</a></li>
-                                <li><a class="dropdown-item" asp-controller="DataHealth" asp-action="Index">🩺 DataHealth</a></li>
                                 <li><a class="dropdown-item" asp-controller="AuditLogs" asp-action="Index">📝 Audit Logs</a></li>
                                 <li><a class="dropdown-item" asp-controller="Trash" asp-action="Index">🗑️ Thùng rác</a></li>
                                 <li><hr class="dropdown-divider"></li>

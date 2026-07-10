@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using Serilog;
+using Microsoft.Extensions.Logging;
 
 namespace MiniEventTicketing.Controllers;
 
-public class HomeController : Controller
+public class HomeController() : Controller
 {
     // GET: /
     public IActionResult Index()
@@ -16,11 +16,6 @@ public class HomeController : Controller
     [Route("Home/Error")]
     public IActionResult Error()
     {
-        // Có thể lấy thông tin exception để ghi log
-        var exception = HttpContext.Features.Get<IExceptionHandlerFeature>();
-
-        Log.Error(exception?.Error, "Unhandled exception");
-
         return View();
     }
 
@@ -35,10 +30,10 @@ public class HomeController : Controller
         }
 
         // 2. Otherwise, generate a generic ProblemDetails for this status code
-        var statusCodeReExecuteFeature = HttpContext.Features.Get<Microsoft.AspNetCore.Diagnostics.IStatusCodeReExecuteFeature>();
+        var statusCodeReExecuteFeature = HttpContext.Features.Get<IStatusCodeReExecuteFeature>();
         var originalPath = statusCodeReExecuteFeature?.OriginalPath ?? HttpContext.Request.Path;
 
-        var problemDetails = new Microsoft.AspNetCore.Mvc.ProblemDetails
+        var problemDetails = new ProblemDetails
         {
             Status = code,
             Title = code == 404 ? "Không tìm thấy đường dẫn" : "Đã xảy ra lỗi",

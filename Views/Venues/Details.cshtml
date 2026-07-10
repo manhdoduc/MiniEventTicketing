@@ -36,8 +36,64 @@
                     <dt class="col-4">Mô tả</dt>
                     <dd class="col-8 text-muted">@Model.Description</dd>
                 }
-            </dl>
         </div>
+
+        @* Venue Image Display (Hiện cho tất cả mọi người) *@
+        <div id="bannerPreviewWrapper" class="card-body p-0 border-top @(string.IsNullOrEmpty(Model.ImageUrl) ? "d-none" : "")">
+            <img id="bannerPreview"
+                 src="@Model.ImageUrl"
+                 alt="Venue Image"
+                 class="img-fluid w-100"
+                 style="max-height: 400px; object-fit: cover;" />
+        </div>
+
+        @* Image Management for Admin/Organizer *@
+        @if (User.IsInRole("Administrator") || User.IsInRole("Organizer"))
+        {
+            <div class="card-body border-top bg-light">
+                <h6 class="fw-bold mb-3">🖼️ Ảnh địa điểm</h6>
+                <p id="bannerEmpty" class="text-muted small fst-italic mb-2 @(!string.IsNullOrEmpty(Model.ImageUrl) ? "d-none" : "")">
+                    Chưa có ảnh địa điểm.
+                </p>
+
+                <form id="uploadBannerForm"
+                      asp-action="UploadImage"
+                      asp-route-id="@Model.Id"
+                      method="post"
+                      enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-2">
+                        <input type="file"
+                               name="File"
+                               id="bannerFileInput"
+                               class="form-control form-control-sm"
+                               accept="image/*"
+                               required />
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-sm btn-primary flex-fill" id="btnUploadBanner">
+                            ⬆️ Upload
+                        </button>
+                        <button type="button"
+                                class="btn btn-sm btn-outline-danger"
+                                id="btnDeleteBanner"
+                                style="@(string.IsNullOrEmpty(Model.ImageUrl) ? "display:none;" : "")">
+                            🗑️ Xóa
+                        </button>
+                    </div>
+                    <div id="bannerMessage" class="mt-2 small"></div>
+                </form>
+
+                <form id="deleteBannerForm"
+                      asp-action="DeleteImage"
+                      asp-route-id="@Model.Id"
+                      method="post"
+                      class="d-none">
+                    @Html.AntiForgeryToken()
+                </form>
+            </div>
+        }
+
         <div class="card-footer bg-transparent">
             <div class="d-flex gap-2">
                 <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">
@@ -53,3 +109,78 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        // ─── Upload Banner (fetch, không reload trang) ───
+        document.getElementById('uploadBannerForm')?.addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const form    = e.target;
+            const btn     = document.getElementById('btnUploadBanner');
+            const msgEl   = document.getElementById('bannerMessage');
+            const fileInput = document.getElementById('bannerFileInput');
+
+            if (!fileInput.files.length) return;
+
+            btn.disabled  = true;
+            btn.innerText = 'Đang upload...';
+            msgEl.innerHTML = '';
+
+            const formData = new FormData(form);
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    document.getElementById('bannerPreview').src = result.url + '?t=' + Date.now();
+                    document.getElementById('bannerPreviewWrapper').classList.remove('d-none');
+                    document.getElementById('bannerEmpty').classList.add('d-none');
+                    document.getElementById('btnDeleteBanner').style.display = '';
+                    fileInput.value = '';
+                    msgEl.innerHTML = '<span class="text-success">✓ Upload thành công!</span>';
+                } else {
+                    msgEl.innerHTML = '<span class="text-danger">❌ ' + result.message + '</span>';
+                }
+            } catch (err) {
+                msgEl.innerHTML = '<span class="text-danger">❌ Lỗi kết nối.</span>';
+            } finally {
+                btn.disabled  = false;
+                btn.innerText = '⬆️ Upload';
+            }
+        });
+
+        // ─── Delete Banner (fetch, không reload trang) ───
+        document.getElementById('btnDeleteBanner')?.addEventListener('click', async function () {
+            if (!confirm('Bạn có chắc muốn xóa ảnh này?')) return;
+
+            const deleteForm = document.getElementById('deleteBannerForm');
+            const msgEl      = document.getElementById('bannerMessage');
+            const formData   = new FormData(deleteForm);
+
+            try {
+                const response = await fetch(deleteForm.action, {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    document.getElementById('bannerPreview').src = '';
+                    document.getElementById('bannerPreviewWrapper').classList.add('d-none');
+                    document.getElementById('bannerEmpty').classList.remove('d-none');
+                    document.getElementById('btnDeleteBanner').style.display = 'none';
+                    msgEl.innerHTML = '<span class="text-success">✓ Đã xóa ảnh.</span>';
+                } else {
+                    msgEl.innerHTML = '<span class="text-danger">❌ ' + result.message + '</span>';
+                }
+            } catch (err) {
+                msgEl.innerHTML = '<span class="text-danger">❌ Lỗi kết nối.</span>';
+            }
+        });
+    </script>
+}

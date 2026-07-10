@@ -1,19 +1,40 @@
-using MiniEventTicketing.Interfaces;
+using Microsoft.Extensions.Logging;
+using MiniEventTicketing.Interfaces.Repositories;
+using MiniEventTicketing.Interfaces.Services;
 using MiniEventTicketing.Models;
-using Serilog;
+using MiniEventTicketing.ViewModels.Trash;
 
 namespace MiniEventTicketing.Services;
 
-public class TrashService(ITrashRepository trashRepository) : ITrashService
+public class TrashService(
+    ITrashRepository trashRepository, 
+    IUnitOfWork unitOfWork,
+    ILogger<TrashService> logger) : ITrashService
 {
-    public async Task<IEnumerable<Event>> GetDeletedEventsAsync()
+    public async Task<IEnumerable<TrashEventViewModel>> GetDeletedEventsAsync()
     {
-        return await trashRepository.GetDeletedEventsAsync();
+        var events = await trashRepository.GetDeletedEventsAsync();
+        return events.Select(e => new TrashEventViewModel
+        {
+            Id = e.Id,
+            Title = e.Title,
+            EventCode = e.EventCode,
+            VenueName = e.Venue?.Name ?? string.Empty,
+            DeletedAt = e.DeletedAt
+        });
     }
 
-    public async Task<IEnumerable<Venue>> GetDeletedVenuesAsync()
+    public async Task<IEnumerable<TrashVenueViewModel>> GetDeletedVenuesAsync()
     {
-        return await trashRepository.GetDeletedVenuesAsync();
+        var venues = await trashRepository.GetDeletedVenuesAsync();
+        return venues.Select(v => new TrashVenueViewModel
+        {
+            Id = v.Id,
+            Name = v.Name,
+            City = v.City,
+            Capacity = v.Capacity,
+            DeletedAt = v.DeletedAt
+        });
     }
 
     public async Task<bool> RestoreEventAsync(Guid id)
@@ -21,8 +42,9 @@ public class TrashService(ITrashRepository trashRepository) : ITrashService
         var e = await trashRepository.GetDeletedEventByIdAsync(id);
         if (e == null) return false;
 
-        await trashRepository.RestoreEventAsync(e);
-        Log.Information("Restored event {EventId} with title '{EventTitle}'", e.Id, e.Title);
+        trashRepository.RestoreEvent(e);
+        await unitOfWork.SaveChangesAsync();
+        logger.LogInformation("Restored event {EventId} with title '{EventTitle}'", e.Id, e.Title);
         return true;
     }
 
@@ -31,8 +53,9 @@ public class TrashService(ITrashRepository trashRepository) : ITrashService
         var e = await trashRepository.GetDeletedEventByIdAsync(id);
         if (e == null) return false;
 
-        await trashRepository.ForceDeleteEventAsync(e);
-        Log.Information("Permanently deleted event {EventId} with title '{EventTitle}'", e.Id, e.Title);
+        trashRepository.ForceDeleteEvent(e);
+        await unitOfWork.SaveChangesAsync();
+        logger.LogInformation("Permanently deleted event {EventId} with title '{EventTitle}'", e.Id, e.Title);
         return true;
     }
 
@@ -41,8 +64,9 @@ public class TrashService(ITrashRepository trashRepository) : ITrashService
         var v = await trashRepository.GetDeletedVenueByIdAsync(id);
         if (v == null) return false;
 
-        await trashRepository.RestoreVenueAsync(v);
-        Log.Information("Restored venue {VenueId} with name '{VenueName}'", v.Id, v.Name);
+        trashRepository.RestoreVenue(v);
+        await unitOfWork.SaveChangesAsync();
+        logger.LogInformation("Restored venue {VenueId} with name '{VenueName}'", v.Id, v.Name);
         return true;
     }
 
@@ -51,8 +75,9 @@ public class TrashService(ITrashRepository trashRepository) : ITrashService
         var v = await trashRepository.GetDeletedVenueByIdAsync(id);
         if (v == null) return false;
 
-        await trashRepository.ForceDeleteVenueAsync(v);
-        Log.Information("Permanently deleted venue {VenueId} with name '{VenueName}'", v.Id, v.Name);
+        trashRepository.ForceDeleteVenue(v);
+        await unitOfWork.SaveChangesAsync();
+        logger.LogInformation("Permanently deleted venue {VenueId} with name '{VenueName}'", v.Id, v.Name);
         return true;
     }
 }

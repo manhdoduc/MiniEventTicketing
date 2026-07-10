@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using MiniEventTicketing.Enums;
-using MiniEventTicketing.Interfaces;
+using MiniEventTicketing.Interfaces.Repositories;
+using MiniEventTicketing.Interfaces.Services;
 using MiniEventTicketing.Models;
 using MiniEventTicketing.ViewModels.AuditLog;
 
@@ -18,12 +20,15 @@ public class AuditLogService(
         var userIds = logs.Select(l => l.CreatedBy).OfType<Guid>().Distinct().ToList();
         var userDict = new Dictionary<Guid, string>();
         
-        foreach (var userId in userIds)
+        if (userIds.Any())
         {
-            var user = await userManager.FindByIdAsync(userId.ToString());
-            if (user != null)
+            var users = await userManager.Users
+                .Where(u => userIds.Contains(u.Id))
+                .ToListAsync();
+
+            foreach (var user in users)
             {
-                userDict[userId] = user.FullName ?? user.Email ?? user.UserName ?? "Unknown User";
+                userDict[user.Id] = user.FullName ?? user.Email ?? user.UserName ?? "Unknown User";
             }
         }
 

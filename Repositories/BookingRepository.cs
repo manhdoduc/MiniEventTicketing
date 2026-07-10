@@ -1,22 +1,38 @@
 using Microsoft.EntityFrameworkCore;
 using MiniEventTicketing.Data;
-using MiniEventTicketing.Interfaces;
+using MiniEventTicketing.Interfaces.Repositories;
+using MiniEventTicketing.Interfaces.Services;
 using MiniEventTicketing.Models;
 
 namespace MiniEventTicketing.Repositories;
 
 public class BookingRepository(ApplicationDbContext context) : IBookingRepository
 {
-    public async Task<TicketType?> GetTicketTypeTrackedAsync(Guid ticketTypeId)
+    public async Task<TicketType?> GetTicketTypeInfoAsync(Guid ticketTypeId)
     {
-        // Tracked (không AsNoTracking) để EF Core detect thay đổi AvailableSeats
-        return await context.TicketTypes.FindAsync(ticketTypeId);
+        // No-tracking: chỉ đọc thông tin (giá, tên) để tạo Booking
+        return await context.TicketTypes
+            .AsNoTracking()
+            .FirstOrDefaultAsync(t => t.Id == ticketTypeId);
     }
 
-    public async Task AddBookingAsync(Booking booking)
+    public async Task<int> ReserveSeatsAsync(Guid ticketTypeId, int quantity)
+    {
+        // Atomic UPDATE: SQL Server tự lock row trong quá trình UPDATE.
+        // Điều kiện WHERE AvailableSeats >= @quantity đảm bảo không bao giờ oversell.
+        // Nếu 2 requests đồng thời: request đầu tiên UPDATE thành công,
+        // request thứ hai đọc AvailableSeats mới (đã bị trừ) → WHERE fail → 0 rows affected.
+        return await context.Database.ExecuteSqlInterpolatedAsync(
+            $@"UPDATE TicketTypes 
+               SET AvailableSeats = AvailableSeats - {quantity}
+               WHERE Id = {ticketTypeId} 
+                 AND AvailableSeats >= {quantity} 
+                 AND IsDeleted = 0");
+    }
+
+    public void AddBooking(Booking booking)
     {
         context.Bookings.Add(booking);
-        await context.SaveChangesAsync();
     }
 
     public async Task<Booking?> GetBookingWithDetailsAsync(Guid bookingId)

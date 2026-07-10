@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
 using MiniEventTicketing.Common.Pagination;
-using MiniEventTicketing.Interfaces;
+using MiniEventTicketing.Interfaces.Repositories;
+using MiniEventTicketing.Interfaces.Services;
 using MiniEventTicketing.ViewModels.Venue;
 using Microsoft.AspNetCore.Authorization;
-using MiniEventTicketing.Enums;
+using MiniEventTicketing.Common.Constants;
+using MiniEventTicketing.ViewModels.Shared;
 
 namespace MiniEventTicketing.Controllers;
 
@@ -119,5 +121,39 @@ public class VenuesController(IVenueService venueService) : Controller
         if (!result) return NotFound();
         
         return RedirectToAction(nameof(Index));
+    }
+
+    // ─── Venue Image Actions ───────────────────────────────────────────────────
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
+    public async Task<IActionResult> UploadImage(Guid id, [FromForm] UploadImageDto dto)
+    {
+        try
+        {
+            var url = await venueService.UploadImageAsync(dto.File, id);
+            return Json(new { success = true, url });
+        }
+        catch (Exception ex)
+        {
+            return Json(new { success = false, message = ex.Message });
+        }
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
+    public async Task<IActionResult> DeleteImage(Guid id)
+    {
+        try
+        {
+            await venueService.DeleteImageAsync(id);
+            return Json(new { success = true });
+        }
+        catch (Exception ex)
+        {
+            return Json(new { success = false, message = ex.Message });
+        }
     }
 }

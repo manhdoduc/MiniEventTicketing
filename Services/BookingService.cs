@@ -1,22 +1,24 @@
+using Microsoft.Extensions.Logging;
 using MiniEventTicketing.Data;
 using MiniEventTicketing.Enums;
-using MiniEventTicketing.Interfaces;
+using MiniEventTicketing.Interfaces.Repositories;
+using MiniEventTicketing.Interfaces.Services;
 using MiniEventTicketing.Models;
 using MiniEventTicketing.ViewModels.Booking;
-using Serilog;
 
 namespace MiniEventTicketing.Services;
 
 public class BookingService(
     IBookingRepository bookingRepository,
-    ApplicationDbContext context,
-    ICurrentUserService currentUser) : IBookingService
+    IUnitOfWork unitOfWork,
+    ICurrentUserService currentUser,
+    ILogger<BookingService> logger) : IBookingService
 {
     public async Task<Guid> CreateAsync(BookingCreateViewModel model)
     {
         var userId = currentUser.UserId;
         // Bắt đầu transaction
-        await using var transaction = await context.Database.BeginTransactionAsync();
+        await using var transaction = await unitOfWork.BeginTransactionAsync();
 
         try
         {
@@ -24,19 +26,26 @@ public class BookingService(
             if (userId == Guid.Empty)
                 throw new InvalidOperationException("Bạn cần đăng nhập để đặt vé.");
 
-            // ── Bước 2: Lấy TicketType (tracked) để kiểm tra tồn kho ──────────
-            var ticketType = await bookingRepository.GetTicketTypeTrackedAsync(model.TicketTypeId);
+            // ── Bước 2: Lấy thông tin TicketType (no-tracking, chỉ đọc giá + tên) ─
+            var ticketType = await bookingRepository.GetTicketTypeInfoAsync(model.TicketTypeId);
 
             if (ticketType == null)
                 throw new InvalidOperationException("Loại vé không tồn tại.");
 
-            // ── Bước 3: Kiểm tra số ghế còn lại ──────────────────────────────
-            if (ticketType.AvailableSeats < model.Quantity)
+            // ── Bước 3: Atomic reservation — trừ AvailableSeats trực tiếp bằng SQL ─
+            //    UPDATE ... SET AvailableSeats -= @qty WHERE AvailableSeats >= @qty
+            //    SQL Server lock row tự động trong UPDATE → không race condition.
+            //    Nếu 2 users đặt đồng thời ghế cuối cùng:
+            //      - User A: UPDATE thành công (rows = 1), AvailableSeats giảm
+            //      - User B: WHERE fail vì AvailableSeats đã bị trừ → rows = 0
+            var rowsAffected = await bookingRepository.ReserveSeatsAsync(model.TicketTypeId, model.Quantity);
+            if (rowsAffected == 0)
             {
                 throw new InvalidOperationException(
-                    $"Không đủ ghế. Chỉ còn {ticketType.AvailableSeats} ghế cho loại vé '{ticketType.Name}'.");
+                    $"Không đủ ghế cho loại vé '{ticketType.Name}'. Vui lòng giảm số lượng hoặc chọn loại vé khác.");
             }
-            // ── Bước 4: Tạo Booking ───────────────────────────────────────────
+
+            // ── Bước 4: Tạo Booking (ghế đã được reserve ở bước 3) ──────────────
             var booking = new Booking
             {
                 UserId          = userId,
@@ -47,7 +56,6 @@ public class BookingService(
                 PaymentDeadline = DateTime.UtcNow.AddHours(24),
                 ShippingAddress = model.ShippingAddress,
 
-                // ── Bước 5: Tạo BookingItem ───────────────────────────────────
                 BookingItems =
                 [
                     new BookingItem
@@ -59,22 +67,22 @@ public class BookingService(
                 ]
             };
 
-            // ── Bước 6: Trừ AvailableSeats ────────────────────────────────────
-            ticketType.AvailableSeats -= model.Quantity;
+            // ── Bước 5: Lưu Booking + BookingItem ────────────────────────────────
+            bookingRepository.AddBooking(booking);
+            await unitOfWork.SaveChangesAsync();
 
-            // ── Bước 7: Lưu tất cả (Booking + BookingItem + cập nhật TicketType)
-            await bookingRepository.AddBookingAsync(booking);
-
-            // ── Bước 8: Commit transaction ────────────────────────────────────
+            // ── Bước 6: Commit transaction ────────────────────────────────────────
             await transaction.CommitAsync();
             
-            Log.Information("Created new booking {BookingId} with code '{BookingCode}'", booking.Id, booking.BookingCode);
+            logger.LogInformation("Created new booking {BookingId} with code '{BookingCode}'", booking.Id, booking.BookingCode);
 
             return booking.Id;
         }
         catch
         {
             // Rollback nếu bất kỳ bước nào thất bại
+            // (bao gồm cả trường hợp ReserveSeatsAsync thành công nhưng AddBookingAsync thất bại
+            //  → AvailableSeats sẽ được rollback về giá trị cũ nhờ transaction)
             await transaction.RollbackAsync();
             throw; 
         }
@@ -84,6 +92,9 @@ public class BookingService(
     {
         var booking = await bookingRepository.GetBookingWithDetailsAsync(bookingId);
         if (booking == null) return null;
+
+        if (booking.UserId != currentUser.UserId)
+            throw new UnauthorizedAccessException("Bạn không có quyền truy cập booking này.");
 
         return new BookingViewModel
         {
@@ -123,7 +134,7 @@ public class BookingService(
     private static string GenerateBookingCode()
     {
         var datePart   = DateTime.UtcNow.ToString("yyyyMMdd");
-        var randomPart = Guid.NewGuid().ToString("N")[..4].ToUpper();
+        var randomPart = Guid.NewGuid().ToString("N")[..8].ToUpper();
         return $"BK-{datePart}-{randomPart}";
     }
 }
