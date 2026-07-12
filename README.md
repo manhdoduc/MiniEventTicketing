@@ -92,14 +92,14 @@ Dữ liệu mẫu (user, venues, events, ticket types) được **tự động s
 | Tìm kiếm sự kiện | ✅ | ✅ | ✅ |
 | Đặt vé | ✅ | ✅ | ✅ |
 | Tạo sự kiện | ✅ | ✅ | ❌ |
-| Chỉnh sửa sự kiện | ✅ | ✅ | ❌ |
-| Xóa sự kiện | ✅ | ✅ | ❌ |
+| Chỉnh sửa sự kiện | ✅ | ❌ | ❌ |
+| Xóa sự kiện | ✅ | ❌ | ❌ |
 | Upload / Xóa banner | ✅ | ✅ | ❌ |
 | Điều chỉnh số ghế | ✅ | ✅ | ❌ |
 | Quản lý Venues | ✅ | ❌ | ❌ |
 | Xem Audit Logs | ✅ | ❌ | ❌ |
 | Xem Security Logs | ✅ | ❌ | ❌ |
-| Dashboard thống kê | ✅ | ✅ | ❌ |
+| Dashboard thống kê | ✅ | ❌ | ❌ |
 | Xem lịch sử booking | ✅ | ✅ | ❌ |
 
 ---
