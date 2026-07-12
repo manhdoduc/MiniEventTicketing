@@ -2,6 +2,7 @@ using FluentValidation;
 using FluentValidation.AspNetCore;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Identity;
+using MiniEventTicketing.Common.Constants;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using MiniEventTicketing.Data;
@@ -85,6 +86,48 @@ try
         options.LoginPath = "/Auth/Login";
         options.AccessDeniedPath = "/Auth/AccessDenied";
         options.LogoutPath = "/Auth/Logout";
+    });
+
+    // Configure Authorization Policies
+    builder.Services.AddAuthorization(options =>
+    {
+        // 1. RequireRole: Require user to have Administrator role
+        options.AddPolicy(PolicyNames.CanViewAuditLogs, policy =>
+            policy.RequireRole(RoleNames.Administrator));
+
+        // 2. RequireRole: Require user to have Administrator or Organizer role
+        options.AddPolicy(PolicyNames.CanManageEvents, policy =>
+            policy.RequireRole(RoleNames.Administrator));
+
+        // 3. RequireRole: Require user to have Administrator role for Venues
+        options.AddPolicy(PolicyNames.CanManageVenues, policy =>
+            policy.RequireRole(RoleNames.Administrator));
+
+        // 4. RequireRole: Require user to have Administrator or Organizer role for adjusting stock
+        options.AddPolicy(PolicyNames.CanAdjustStock, policy =>
+            policy.RequireRole(RoleNames.Administrator, RoleNames.Organizer));
+
+        // Create Event: Cần cả Admin và Organizer
+        options.AddPolicy(PolicyNames.CanCreateEvents, policy =>
+            policy.RequireRole(RoleNames.Administrator, RoleNames.Organizer));
+
+        // Manage Banner: Cả Admin và Organizer
+        options.AddPolicy(PolicyNames.CanManageBanner, policy =>
+            policy.RequireRole(RoleNames.Administrator, RoleNames.Organizer));
+
+        // Booking History: Cả Admin và Organizer
+        options.AddPolicy(PolicyNames.CanViewBookingHistory, policy =>
+            policy.RequireRole(RoleNames.Administrator, RoleNames.Organizer));
+
+        // 5. RequireClaim: Require a claim named "Permission" with value "Event.Delete"
+        options.AddPolicy(PolicyNames.CanDeleteEvents, policy =>
+            policy.RequireClaim("Permission", "Event.Delete"));
+
+        // 6. RequireClaim: Require claim named "Permission" to exist, regardless of value
+        options.AddPolicy(PolicyNames.CanAccessDashboard, policy =>
+            policy.RequireClaim("Permission"));
+
+
     });
 
 

@@ -102,6 +102,8 @@ public class EventService(
         var eventEntity = await eventRepository.GetByIdTrackedAsync(model.Id);
         if (eventEntity == null) return false;
 
+        if (eventEntity.OrganizerId != currentUser.UserId) return false; // Ensure the current user is the organizer of the event
+
         eventEntity.Title = model.Title;
         eventEntity.Description = model.Description;
         eventEntity.BannerUrl = model.BannerUrl;
@@ -129,6 +131,8 @@ public class EventService(
     {
         var eventEntity = await eventRepository.GetByIdTrackedAsync(id);
         if (eventEntity == null) return false;
+        
+        if (eventEntity.OrganizerId != currentUser.UserId) return false; 
 
         eventRepository.Delete(eventEntity);
         await unitOfWork.SaveChangesAsync();
@@ -176,6 +180,9 @@ public class EventService(
         var eventImg = await eventRepository.GetByIdTrackedAsync(eventId);
         if (eventImg is null)
             throw new InvalidOperationException("Event not found");
+
+        if (eventImg.OrganizerId != userId)
+            throw new UnauthorizedAccessException("You are not authorized to upload a banner for this event.");
 
         // 2. Upload file mới
         var uploadResult = await storageService.UploadImageAsync(file, userIdString, "banners", 500, 500);
@@ -227,6 +234,9 @@ public class EventService(
         var eventImg = await eventRepository.GetByIdTrackedAsync(eventId);
         if (eventImg == null)
             throw new InvalidOperationException("Event not found");
+
+        if(eventImg.OrganizerId != currentUser.UserId)
+            throw new UnauthorizedAccessException("You are not authorized to delete the banner for this event.");
 
         var oldAvatarUrl = eventImg.BannerUrl;
         if (string.IsNullOrEmpty(oldAvatarUrl))

@@ -7,7 +7,7 @@ using MiniEventTicketing.ViewModels.AuditLog;
 
 namespace MiniEventTicketing.Controllers;
 
-[Authorize(Roles = RoleNames.Administrator)]
+[Authorize(Policy = PolicyNames.CanViewAuditLogs)]
 public class AuditLogsController(IAuditLogService auditLogService) : Controller
 {
     public async Task<IActionResult> Index(AuditLogFilterViewModel filter)

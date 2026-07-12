@@ -227,8 +227,9 @@
 </div>
 
 @section Scripts {
+    <div id="healthPayload" style="display:none;" data-json="@jsonPayload"></div>
     <script>
-        const raw = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(jsonPayload));
+        const raw = document.getElementById('healthPayload').getAttribute('data-json');
 
         const colors = {
             key:  '#7aa2f7',

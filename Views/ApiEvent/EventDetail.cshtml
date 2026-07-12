@@ -194,8 +194,9 @@
 </div>
 
 @section Scripts {
+    <div id="eventPayload" style="display:none;" data-json="@jsonText"></div>
     <script>
-        const raw = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(jsonText));
+        const raw = document.getElementById('eventPayload').getAttribute('data-json');
 
         function highlight(json) {
             return json

@@ -45,7 +45,7 @@ public class EventsController(
     }
 
     // GET: /Events/Create
-    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
+    [Authorize(Policy = PolicyNames.CanCreateEvents)]
     public async Task<IActionResult> Create()
     {
         await PopulateVenueDropdownAsync();
@@ -55,7 +55,7 @@ public class EventsController(
     // POST: /Events/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
+    [Authorize(Policy = PolicyNames.CanCreateEvents)]
     public async Task<IActionResult> Create(EventCreateViewModel model)
     {
         if (ModelState.IsValid)
@@ -70,7 +70,7 @@ public class EventsController(
     }
 
     // GET: /Events/Edit/5
-    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
+    [Authorize(Policy = PolicyNames.CanManageEvents)]
     public async Task<IActionResult> Edit(Guid? id)
     {
         if (id == null) return NotFound();
@@ -98,7 +98,7 @@ public class EventsController(
     // POST: /Events/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
+    [Authorize(Policy = PolicyNames.CanManageEvents)]
     public async Task<IActionResult> Edit(Guid id, EventUpdateViewModel model)
     {
         if (id != model.Id) return NotFound();
@@ -124,7 +124,7 @@ public class EventsController(
     }
 
     // GET: /Events/Delete/5
-    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
+    [Authorize(Policy = PolicyNames.CanDeleteEvents)]
     public async Task<IActionResult> Delete(Guid? id)
     {
         if (id == null) return NotFound();
@@ -138,7 +138,7 @@ public class EventsController(
     // POST: /Events/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
+    [Authorize(Policy = PolicyNames.CanDeleteEvents)]
     public async Task<IActionResult> DeleteConfirmed(Guid id)
     {
         var result = await eventService.DeleteAsync(id);
@@ -149,7 +149,7 @@ public class EventsController(
     }
 
     // GET: /Events/Stock/5
-    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
+    [Authorize(Policy = PolicyNames.CanAdjustStock)]
     public async Task<IActionResult> AdjustStock(Guid? id)
     {
         if (id == null) return NotFound();
@@ -163,7 +163,7 @@ public class EventsController(
     // POST: /Events/Stock/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
+    [Authorize(Policy = PolicyNames.CanAdjustStock)]
     public async Task<IActionResult> AdjustStock(Guid id, AdjustStockViewModel model)
     {
         if (id != model.TicketTypeId) return NotFound();
@@ -192,7 +192,7 @@ public class EventsController(
     // POST: /Events/{id}/UploadBanner  (tương đương PUT /avatar ở API)
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
+    [Authorize(Policy = PolicyNames.CanManageBanner)]
     public async Task<IActionResult> UploadBanner(Guid id, [FromForm] UploadImageDto dto)
     {
         try
@@ -209,7 +209,7 @@ public class EventsController(
     // POST: /Events/{id}/DeleteBanner  (tương đương DELETE /avatar ở API)
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
+    [Authorize(Policy = PolicyNames.CanManageBanner)]
     public async Task<IActionResult> DeleteBanner(Guid id)
     {
         try
@@ -226,7 +226,7 @@ public class EventsController(
     // ─── Private Helpers ───────────────────────────────────────────────────────
 
     // GET: /Events/BookingHistory/5
-    [Authorize(Roles = $"{RoleNames.Administrator},{RoleNames.Organizer}")]
+    [Authorize(Policy = PolicyNames.CanViewBookingHistory)]
     public async Task<IActionResult> BookingHistory(Guid? id)
     {
         if (id == null) return NotFound();

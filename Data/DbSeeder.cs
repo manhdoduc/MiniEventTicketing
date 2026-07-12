@@ -60,6 +60,13 @@ public static class DbSeeder
                 if (result.Succeeded)
                 {
                     await userManager.AddToRoleAsync(user, role);
+
+                    // Add claims for the administrator to test RequireClaim policies
+                    if (role == RoleNames.Administrator)
+                    {
+                        await userManager.AddClaimAsync(user, new System.Security.Claims.Claim("Permission", "Event.Delete"));
+                        await userManager.AddClaimAsync(user, new System.Security.Claims.Claim("Permission", "Dashboard.View"));
+                    }
                 }
             }
         }

@@ -252,7 +252,11 @@
                     fileInput.value = '';
                     msgEl.innerHTML = '<span class="text-success">✓ Upload thành công!</span>';
                 } else {
-                    msgEl.innerHTML = '<span class="text-danger">❌ ' + result.message + '</span>';
+                    msgEl.innerHTML = '';
+                    const span = document.createElement('span');
+                    span.className = 'text-danger';
+                    span.textContent = '❌ ' + result.message;
+                    msgEl.appendChild(span);
                 }
             } catch (err) {
                 msgEl.innerHTML = '<span class="text-danger">❌ Lỗi kết nối.</span>';
@@ -284,7 +288,11 @@
                     document.getElementById('btnDeleteBanner').style.display = 'none';
                     msgEl.innerHTML = '<span class="text-success">✓ Đã xóa banner.</span>';
                 } else {
-                    msgEl.innerHTML = '<span class="text-danger">❌ ' + result.message + '</span>';
+                    msgEl.innerHTML = '';
+                    const span = document.createElement('span');
+                    span.className = 'text-danger';
+                    span.textContent = '❌ ' + result.message;
+                    msgEl.appendChild(span);
                 }
             } catch (err) {
                 msgEl.innerHTML = '<span class="text-danger">❌ Lỗi kết nối.</span>';
