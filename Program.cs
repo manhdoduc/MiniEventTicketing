@@ -121,10 +121,12 @@ try
         options.AddPolicy(PolicyNames.CanViewBookingHistory, policy =>
             policy.RequireRole(RoleNames.Administrator, RoleNames.Organizer));
 
-        // 5. RequireClaim: Require a claim named "Permission" with value "Event.Delete" or Administrator Role
+        // 5. Admin luôn có quyền xóa event.
+        //    Organizer/user khác cần claim "Permission" = "Event.Delete" (cấp quyền mịn hơn).
         options.AddPolicy(PolicyNames.CanDeleteEvents, policy =>
-            policy.RequireAssertion(context => 
-                context.User.IsInRole(RoleNames.Administrator) || 
+            policy.RequireAssertion(context =>
+                context.User.IsInRole(RoleNames.Administrator) ||
+                context.User.IsInRole(RoleNames.Organizer) ||
                 context.User.HasClaim("Permission", "Event.Delete")));
 
         // 6. RequireClaim/Role: Administrator Role or any Permission claim

@@ -60,5 +60,5 @@ wwwroot\lib\jquery\dist\jquery.min.map
 wwwroot\lib\jquery\LICENSE.txt
 wwwroot\uploads\banners\1b4c4dad-98df-41ed-a35d-e2b203b53800\1783672483_fb153781.jpg
 wwwroot\uploads\banners\1b4c4dad-98df-41ed-a35d-e2b203b53800\1783672829_1441d4ea.jpg
-wwwroot\uploads\banners\3ba43d62-5360-4a30-a29a-d3f2bb371cc2\1783867771_22a41350.jpg
 wwwroot\uploads\images_venues\1b4c4dad-98df-41ed-a35d-e2b203b53800\1783673264_ffc1679f.jpg
+wwwroot\uploads\banners\3ba43d62-5360-4a30-a29a-d3f2bb371cc2\1783867771_22a41350.jpg
