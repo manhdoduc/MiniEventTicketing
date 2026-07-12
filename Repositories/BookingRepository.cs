@@ -11,9 +11,11 @@ public class BookingRepository(ApplicationDbContext context) : IBookingRepositor
     public async Task<TicketType?> GetTicketTypeInfoAsync(Guid ticketTypeId)
     {
         // No-tracking: chỉ đọc thông tin (giá, tên) để tạo Booking
+        // IgnoreQueryFilters: bỏ qua global filter IsDeleted để tìm chính xác theo ID
         return await context.TicketTypes
             .AsNoTracking()
-            .FirstOrDefaultAsync(t => t.Id == ticketTypeId);
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(t => t.Id == ticketTypeId && !t.IsDeleted);
     }
 
     public async Task<int> ReserveSeatsAsync(Guid ticketTypeId, int quantity)

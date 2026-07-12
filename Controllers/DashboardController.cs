@@ -6,7 +6,8 @@ using MiniEventTicketing.Interfaces.Services;
 
 namespace MiniEventTicketing.Controllers;
 
-[Authorize(Policy = PolicyNames.CanAccessDashboard)]
+//[Authorize(Policy = PolicyNames.CanAccessDashboard)]
+[Authorize(Roles = RoleNames.Administrator)]
 public class DashboardController(IDashboardService dashboardService) : Controller
 {
     // GET: /Dashboard

@@ -31,10 +31,15 @@ public class DashboardService(IServiceScopeFactory scopeFactory) : IDashboardSer
         var eventCreatedOrUpdatedTodayTask = RunInScope(r => r.GetEventCreatedOrUpdatedTodayAsync());
         var eventTableTask                 = RunInScope(r => r.GetEventSummaryTableAsync());
 
+        var accessDeniedTask               = RunInScope(r => r.GetAccessDeniedTodayAsync());
+        var sensitiveOpsTask               = RunInScope(r => r.GetSensitiveOpsTodayAsync());
+        var uploadRejectedTask             = RunInScope(r => r.GetUploadRejectedTodayAsync());
+
         // Chờ tất cả hoàn thành cùng lúc (tiết kiệm thời gian I/O)
         await Task.WhenAll(
             venueTotalTask, venueActiveTask, venueSoftDeletedTask, venueCreatedOrUpdatedTodayTask,
-            eventTotalTask, eventActiveTask, eventSoftDeletedTask, eventCreatedOrUpdatedTodayTask, eventTableTask
+            eventTotalTask, eventActiveTask, eventSoftDeletedTask, eventCreatedOrUpdatedTodayTask, eventTableTask,
+            accessDeniedTask, sensitiveOpsTask, uploadRejectedTask
         );
 
         return new DashboardViewModel
@@ -54,6 +59,12 @@ public class DashboardService(IServiceScopeFactory scopeFactory) : IDashboardSer
                 SoftDeleted           = eventSoftDeletedTask.Result,
                 CreatedOrUpdatedToday = eventCreatedOrUpdatedTodayTask.Result,
                 EventTable            = eventTableTask.Result
+            },
+            Security = new SecurityStats
+            {
+                AccessDeniedToday   = accessDeniedTask.Result,
+                SensitiveOpsToday   = sensitiveOpsTask.Result,
+                UploadRejectedToday = uploadRejectedTask.Result
             }
         };
     }

@@ -16,7 +16,8 @@ public class EventCreateValidator : AbstractValidator<EventCreateViewModel>
         RuleFor(x => x.Title).NotEmpty().WithMessage("Vui lòng nhập tiêu đề").MaximumLength(300);
         RuleFor(x => x.VenueId).NotEmpty().WithMessage("Vui lòng chọn địa điểm");
         RuleFor(x => x.StartDate).NotEmpty().WithMessage("Vui lòng nhập ngày bắt đầu")
-            .GreaterThanOrEqualTo(DateTime.Today).WithMessage("Ngày bắt đầu sự kiện không được trong quá khứ.");
+            // So sánh theo .Date để tránh lệch giờ (UTC vs local). Chỉ cần ngày bắt đầu >= hôm nay.
+            .Must(date => date.Date >= DateTime.UtcNow.Date).WithMessage("Ngày bắt đầu sự kiện không được trong quá khứ.");
         RuleFor(x => x.EndDate).NotEmpty().WithMessage("Vui lòng nhập ngày kết thúc")
             .GreaterThan(x => x.StartDate).WithMessage("Ngày kết thúc phải lớn hơn ngày bắt đầu.");
 
@@ -24,12 +25,13 @@ public class EventCreateValidator : AbstractValidator<EventCreateViewModel>
             .NotEmpty().WithMessage("Vui lòng thêm ít nhất một loại vé cho sự kiện.");
 
         RuleFor(x => x)
-            .CustomAsync(async (model, context, cancellation) =>
+            .Custom((model, context) =>
             {
                 if (model.VenueId == Guid.Empty || model.TicketTypes == null || !model.TicketTypes.Any())
                     return;
 
-                var venue = await _venueService.GetByIdAsync(model.VenueId);
+                // ASP.NET auto-validation không hỗ trợ async, dùng sync call
+                var venue = _venueService.GetByIdAsync(model.VenueId).GetAwaiter().GetResult();
                 if (venue != null)
                 {
                     var totalTicketSeats = model.TicketTypes.Sum(t => t.TotalSeats);

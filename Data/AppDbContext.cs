@@ -28,6 +28,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
     public DbSet<Booking> Bookings => Set<Booking>();
     public DbSet<BookingItem> BookingItems => Set<BookingItem>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<SecurityLog> SecurityLogs => Set<SecurityLog>();
 
     public override int SaveChanges()
     {
@@ -51,8 +52,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
 
         foreach (var entry in ChangeTracker.Entries())
         {
-            // bỏ qua các entity là AuditLog hoặc không thay đổi
-            if (entry.Entity is AuditLog || entry.State == EntityState.Detached || entry.State == EntityState.Unchanged)
+            // bỏ qua AuditLog và SecurityLog (chính các bảng log) hoặc entity không thay đổi
+            if (entry.Entity is AuditLog || entry.Entity is SecurityLog || entry.State == EntityState.Detached || entry.State == EntityState.Unchanged)
                 continue;
 
             var auditEntry = new AuditEntry(entry)
@@ -137,6 +138,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityR
         var entries = ChangeTracker.Entries();
         foreach (var entry in entries)
         {
+            // SecurityLog tự quản lý CreatedAt/CreatedBy, không cần auto-fill
+            if (entry.Entity is SecurityLog) continue;
+
             if (entry.Entity is Models.Interfaces.ICreationAudited creationAudited)
             {
                 if (entry.State == EntityState.Added)

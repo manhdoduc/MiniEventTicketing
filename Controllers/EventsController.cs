@@ -1,13 +1,16 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using MiniEventTicketing.Common.Pagination;
-using MiniEventTicketing.ViewModels.Event;
-using Microsoft.AspNetCore.Authorization;
-using MiniEventTicketing.Interfaces.Repositories;
-using MiniEventTicketing.Interfaces.Services;
-using MiniEventTicketing.Common.fillter;
 using MiniEventTicketing.Common.Constants;
+using MiniEventTicketing.Common.fillter;
+using MiniEventTicketing.Common.Filters;
+using MiniEventTicketing.Common.Pagination;
+using MiniEventTicketing.Data;
+using MiniEventTicketing.Interfaces.Services;
+using MiniEventTicketing.Models;
+using MiniEventTicketing.ViewModels.Event;
 using MiniEventTicketing.ViewModels.Shared;
+using System.Security.Claims;
 
 namespace MiniEventTicketing.Controllers;
 
@@ -99,6 +102,7 @@ public class EventsController(
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = PolicyNames.CanManageEvents)]
+    [LogSensitiveAction("EditEvent")]
     public async Task<IActionResult> Edit(Guid id, EventUpdateViewModel model)
     {
         if (id != model.Id) return NotFound();
@@ -139,6 +143,7 @@ public class EventsController(
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = PolicyNames.CanDeleteEvents)]
+    [LogSensitiveAction("DeleteEvent")]
     public async Task<IActionResult> DeleteConfirmed(Guid id)
     {
         var result = await eventService.DeleteAsync(id);
@@ -202,6 +207,21 @@ public class EventsController(
         }
         catch (Exception ex)
         {
+            var dbContext = HttpContext.RequestServices.GetRequiredService<ApplicationDbContext>();
+            var userIdStr = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            _ = Guid.TryParse(userIdStr, out var userId);
+            
+            dbContext.SecurityLogs.Add(new SecurityLog
+            {
+                Action = "UploadRejected",
+                Result = "Failed",
+                IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown",
+                Details = ex.Message,
+                CreatedAt = DateTime.UtcNow,
+                CreatedBy = userId != Guid.Empty ? userId : null
+            });
+            await dbContext.SaveChangesAsync();
+
             return Json(new { success = false, message = ex.Message });
         }
     }
@@ -210,6 +230,7 @@ public class EventsController(
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = PolicyNames.CanManageBanner)]
+    [LogSensitiveAction("DeleteBanner")]
     public async Task<IActionResult> DeleteBanner(Guid id)
     {
         try

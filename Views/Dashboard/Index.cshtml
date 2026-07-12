@@ -190,6 +190,29 @@
     </div>
 
     <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- SECURITY SECTION                                                    -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <div class="section-label">🛡️ &nbsp;Security Alerts (Today)</div>
+
+    <div class="stat-grid">
+        <div class="stat-card" style="--c: #fb7185;">
+            <span class="stat-icon">🚫</span>
+            <span class="stat-value">@Model.Security.AccessDeniedToday</span>
+            <span class="stat-label">Truy cập trái phép (403)</span>
+        </div>
+        <div class="stat-card" style="--c: #fbbf24;">
+            <span class="stat-icon">⚠️</span>
+            <span class="stat-value">@Model.Security.SensitiveOpsToday</span>
+            <span class="stat-label">Thao tác nhạy cảm</span>
+        </div>
+        <div class="stat-card" style="--c: #a78bfa;">
+            <span class="stat-icon">❌</span>
+            <span class="stat-value">@Model.Security.UploadRejectedToday</span>
+            <span class="stat-label">Upload bị từ chối</span>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
     <!-- VENUE SECTION                                                       -->
     <!-- ═══════════════════════════════════════════════════════════════════ -->
     <div class="section-label">📍 &nbsp;Venue</div>

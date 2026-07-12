@@ -18,4 +18,9 @@ public interface IDashboardRepository
 
     // ── Event Table ─────────────────────────────────────────────────────────
     Task<IReadOnlyList<EventSummaryRow>> GetEventSummaryTableAsync();
+
+    // ── Security Metrics ────────────────────────────────────────────────────
+    Task<int> GetAccessDeniedTodayAsync();
+    Task<int> GetSensitiveOpsTodayAsync();
+    Task<int> GetUploadRejectedTodayAsync();
 }

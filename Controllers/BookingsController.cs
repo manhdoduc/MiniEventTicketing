@@ -61,6 +61,26 @@ public class BookingsController(
         {
             return Forbid();
         }
+    }
+
+    // GET: /Bookings/GetTicketTypes?eventId=xxx
+    // API endpoint cho JavaScript trong trang Create để load danh sách loại vé
+    [HttpGet]
+    public async Task<IActionResult> GetTicketTypes(Guid eventId)
+    {
+        var eventVm = await eventService.GetByIdAsync(eventId);
+        if (eventVm == null)
+            return Json(Array.Empty<object>());
+
+        var ticketTypes = eventVm.TicketTypes.Select(t => new
+        {
+            id = t.Id,
+            name = t.Name,
+            price = t.Price,
+            availableSeats = t.AvailableSeats
+        });
+
+        return Json(ticketTypes);
     }    
 
     // ─── Private Helpers ───────────────────────────────────────────────────────

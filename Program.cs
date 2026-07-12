@@ -71,6 +71,8 @@ try
     builder.Services.AddScoped<ITrashService, TrashService>();
     builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
     builder.Services.AddScoped<IAuditLogService, AuditLogService>();
+    builder.Services.AddScoped<ISecurityLogRepository, SecurityLogRepository>();
+    builder.Services.AddScoped<ISecurityLogService, SecurityLogService>();
     builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
     builder.Services.AddScoped<IDashboardService, DashboardService>();
     builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -97,7 +99,7 @@ try
 
         // 2. RequireRole: Require user to have Administrator or Organizer role
         options.AddPolicy(PolicyNames.CanManageEvents, policy =>
-            policy.RequireRole(RoleNames.Administrator));
+            policy.RequireRole(RoleNames.Administrator, RoleNames.Organizer));
 
         // 3. RequireRole: Require user to have Administrator role for Venues
         options.AddPolicy(PolicyNames.CanManageVenues, policy =>
@@ -119,15 +121,17 @@ try
         options.AddPolicy(PolicyNames.CanViewBookingHistory, policy =>
             policy.RequireRole(RoleNames.Administrator, RoleNames.Organizer));
 
-        // 5. RequireClaim: Require a claim named "Permission" with value "Event.Delete"
+        // 5. RequireClaim: Require a claim named "Permission" with value "Event.Delete" or Administrator Role
         options.AddPolicy(PolicyNames.CanDeleteEvents, policy =>
-            policy.RequireClaim("Permission", "Event.Delete"));
+            policy.RequireAssertion(context => 
+                context.User.IsInRole(RoleNames.Administrator) || 
+                context.User.HasClaim("Permission", "Event.Delete")));
 
-        // 6. RequireClaim: Require claim named "Permission" to exist, regardless of value
+        // 6. RequireClaim/Role: Administrator Role or any Permission claim
         options.AddPolicy(PolicyNames.CanAccessDashboard, policy =>
-            policy.RequireClaim("Permission"));
-
-
+            policy.RequireAssertion(context => 
+                context.User.IsInRole(RoleNames.Administrator) || 
+                context.User.HasClaim(c => c.Type == "Permission")));
     });
 
 
@@ -262,6 +266,7 @@ try
     app.UseRouting();
 
     app.UseAuthentication();
+    app.UseMiddleware<MiniEventTicketing.Middlewares.SecurityLoggingMiddleware>();
     app.UseAuthorization();
 
     app.MapControllerRoute(

@@ -109,4 +109,29 @@ public class DashboardRepository(ApplicationDbContext context) : IDashboardRepos
 
         return rows;
     }
+
+    // ── Security Metrics ────────────────────────────────────────────────────
+    public async Task<int> GetAccessDeniedTodayAsync()
+    {
+        var today = DateTime.UtcNow.Date;
+        return await context.SecurityLogs
+            .AsNoTracking()
+            .CountAsync(s => s.Action == "AccessDenied" && s.CreatedAt >= today);
+    }
+
+    public async Task<int> GetSensitiveOpsTodayAsync()
+    {
+        var today = DateTime.UtcNow.Date;
+        return await context.SecurityLogs
+            .AsNoTracking()
+            .CountAsync(s => s.Action.StartsWith("SensitiveOp:") && s.CreatedAt >= today);
+    }
+
+    public async Task<int> GetUploadRejectedTodayAsync()
+    {
+        var today = DateTime.UtcNow.Date;
+        return await context.SecurityLogs
+            .AsNoTracking()
+            .CountAsync(s => s.Action == "UploadRejected" && s.CreatedAt >= today);
+    }
 }

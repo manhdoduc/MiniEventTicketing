@@ -4,6 +4,7 @@ public class DashboardViewModel
 {
     public VenueStats Venues { get; set; } = new();
     public EventStats Events { get; set; } = new();
+    public SecurityStats Security { get; set; } = new();
     public DateTime GeneratedAt { get; set; } = DateTime.UtcNow;
 }
 
@@ -22,6 +23,13 @@ public class EventStats
     public int SoftDeleted { get; set; }
     public int CreatedOrUpdatedToday { get; set; }
     public IReadOnlyList<EventSummaryRow> EventTable { get; set; } = [];
+}
+
+public class SecurityStats
+{
+    public int AccessDeniedToday { get; set; }
+    public int SensitiveOpsToday { get; set; }
+    public int UploadRejectedToday { get; set; }
 }
 
 public class EventSummaryRow

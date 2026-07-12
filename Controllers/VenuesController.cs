@@ -29,7 +29,7 @@ public class VenuesController(IVenueService venueService) : Controller
     }
 
     // GET: Venues/Create
-    [Authorize(Roles = $"{RoleNames.Administrator}")]
+    [Authorize(Roles = RoleNames.Administrator)]
     public IActionResult Create()
     {
         return View();
@@ -38,7 +38,7 @@ public class VenuesController(IVenueService venueService) : Controller
     // POST: Venues/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = $"{RoleNames.Administrator}")]
+    [Authorize(Roles = RoleNames.Administrator)]
     public async Task<IActionResult> Create(VenueCreateViewModel model)
     {
         if (ModelState.IsValid)
@@ -50,7 +50,7 @@ public class VenuesController(IVenueService venueService) : Controller
     }
 
     // GET: Venues/Edit/5
-    [Authorize(Roles = $"{RoleNames.Administrator}")]
+    [Authorize(Roles = RoleNames.Administrator)]
     public async Task<IActionResult> Edit(Guid? id)
     {
         if (id == null) return NotFound();
@@ -76,7 +76,7 @@ public class VenuesController(IVenueService venueService) : Controller
     // POST: Venues/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = $"{RoleNames.Administrator}")]
+    [Authorize(Roles = RoleNames.Administrator)]
     public async Task<IActionResult> Edit(Guid id, VenueUpdateViewModel model)
     {
         if (id != model.Id) return NotFound();
@@ -99,7 +99,7 @@ public class VenuesController(IVenueService venueService) : Controller
     }
 
     // GET: Venues/Delete/5
-    [Authorize(Roles = $"{RoleNames.Administrator}")]
+    [Authorize(Roles = RoleNames.Administrator)]
     public async Task<IActionResult> Delete(Guid? id)
     {
         if (id == null) return NotFound();
@@ -113,7 +113,7 @@ public class VenuesController(IVenueService venueService) : Controller
     // POST: Venues/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = $"{RoleNames.Administrator}")]
+    [Authorize(Roles = RoleNames.Administrator)]
     public async Task<IActionResult> DeleteConfirmed(Guid id)
     {
         var result = await venueService.DeleteAsync(id);
@@ -126,7 +126,7 @@ public class VenuesController(IVenueService venueService) : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = $"{RoleNames.Administrator}")]
+    [Authorize(Roles = RoleNames.Administrator)]
     public async Task<IActionResult> UploadImage(Guid id, [FromForm] UploadImageDto dto)
     {
         try
@@ -142,7 +142,7 @@ public class VenuesController(IVenueService venueService) : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = $"{RoleNames.Administrator}")]
+    [Authorize(Roles = RoleNames.Administrator)]
     public async Task<IActionResult> DeleteImage(Guid id)
     {
         try

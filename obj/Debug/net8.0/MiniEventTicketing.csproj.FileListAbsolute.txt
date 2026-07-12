@@ -177,3 +177,4 @@ C:\Users\domanh\source\repos\Mini Event Ticketing\Mini Event Ticketing\bin\Debug
 C:\Users\domanh\source\repos\Mini Event Ticketing\Mini Event Ticketing\obj\Debug\net8.0\MiniEventTicketing.MvcApplicationPartsAssemblyInfo.cs
 C:\Users\domanh\source\repos\Mini Event Ticketing\Mini Event Ticketing\bin\Debug\net8.0\Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore.dll
 C:\Users\domanh\source\repos\Mini Event Ticketing\Mini Event Ticketing\bin\Debug\net8.0\SixLabors.ImageSharp.dll
+C:\Users\domanh\source\repos\Mini Event Ticketing\Mini Event Ticketing\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
