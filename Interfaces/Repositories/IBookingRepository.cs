@@ -22,4 +22,15 @@ public interface IBookingRepository
 
     /// <summary>Lấy danh sách BookingItem theo EventId</summary>
     Task<IEnumerable<BookingItem>> GetBookingItemsByEventIdAsync(Guid eventId);
+
+    /// <summary>Lấy danh sách đơn đặt vé của 1 User kèm thông tin Event, Venue và TicketType</summary>
+    Task<IEnumerable<Booking>> GetBookingsByUserIdAsync(Guid userId);
+
+    /// <summary>Lấy Booking có tracking kèm BookingItems để cập nhật trạng thái (Thanh toán / Hủy)</summary>
+    Task<Booking?> GetBookingForUpdateAsync(Guid bookingId);
+
+    /// <summary>
+    /// Hoàn trả lại AvailableSeats khi hủy vé bằng SQL UPDATE nguyên tử.
+    /// </summary>
+    Task<int> ReleaseSeatsAsync(Guid ticketTypeId, int quantity);
 }

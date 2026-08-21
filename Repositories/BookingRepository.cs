@@ -42,6 +42,7 @@ public class BookingRepository(ApplicationDbContext context) : IBookingRepositor
         return await context.Bookings
             .AsNoTracking()
             .Include(b => b.Event)
+                .ThenInclude(e => e.Venue)
             .Include(b => b.BookingItems)
                 .ThenInclude(bi => bi.TicketType)
             .FirstOrDefaultAsync(b => b.Id == bookingId);
@@ -56,5 +57,34 @@ public class BookingRepository(ApplicationDbContext context) : IBookingRepositor
             .Include(bi => bi.TicketType)
             .Where(bi => bi.TicketType.EventId == eventId)
             .ToListAsync();
+    }
+
+    public async Task<IEnumerable<Booking>> GetBookingsByUserIdAsync(Guid userId)
+    {
+        return await context.Bookings
+            .AsNoTracking()
+            .Include(b => b.Event)
+                .ThenInclude(e => e.Venue)
+            .Include(b => b.BookingItems)
+                .ThenInclude(bi => bi.TicketType)
+            .Where(b => b.UserId == userId)
+            .OrderByDescending(b => b.CreatedAt)
+            .ToListAsync();
+    }
+
+    public async Task<Booking?> GetBookingForUpdateAsync(Guid bookingId)
+    {
+        return await context.Bookings
+            .Include(b => b.BookingItems)
+            .FirstOrDefaultAsync(b => b.Id == bookingId);
+    }
+
+    public async Task<int> ReleaseSeatsAsync(Guid ticketTypeId, int quantity)
+    {
+        return await context.Database.ExecuteSqlInterpolatedAsync(
+            $@"UPDATE TicketTypes 
+               SET AvailableSeats = AvailableSeats + {quantity}
+               WHERE Id = {ticketTypeId} 
+                 AND IsDeleted = 0");
     }
 }

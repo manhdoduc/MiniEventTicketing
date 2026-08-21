@@ -40,6 +40,14 @@
                             🎟️ Đặt vé
                         </a>
                     </li>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-white" asp-controller="Bookings" asp-action="Index">
+                                📋 Vé của tôi
+                            </a>
+                        </li>
+                    }
 
                     @* ── Menu dành riêng cho Admin ── *@
                     @if (User.IsInRole(RoleNames.Administrator))
@@ -82,7 +90,7 @@
         </div>
     </nav>
 
-    @* ── TempData Success Toast ─────────────────────────────────────────── *@
+    @* ── TempData Success/Error Toast ─────────────────────────────────────────── *@
     @if (TempData["Success"] != null)
     {
         <div class="position-fixed top-0 end-0 p-3" style="z-index: 9999; margin-top: 70px;">
@@ -90,6 +98,20 @@
                 <div class="d-flex">
                     <div class="toast-body fw-semibold">
                         ✅ @TempData["Success"]
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                            data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="position-fixed top-0 end-0 p-3" style="z-index: 9999; margin-top: 70px;">
+            <div class="toast show align-items-center text-bg-danger border-0 shadow" role="alert">
+                <div class="d-flex">
+                    <div class="toast-body fw-semibold">
+                        ⚠️ @TempData["Error"]
                     </div>
                     <button type="button" class="btn-close btn-close-white me-2 m-auto"
                             data-bs-dismiss="toast"></button>
@@ -107,8 +129,7 @@
     <footer class="py-4 mt-5">
         <div class="container text-center">
             <p class="mb-0 small">
-                © 2026 <strong class="text-white">MiniTicketing</strong> —
-                Lab 6: Mini Event Ticketing System
+                © 2026 <strong class="text-white">MiniTicketing</strong> — Event Management &amp; Ticketing Platform
             </p>
         </div>
     </footer>

@@ -113,7 +113,7 @@
                                 option.textContent += " [HẾT VÉ]";
                             }
                             
-                            if (selectedTicketTypeId && tt.id === selectedTicketTypeId) {
+                            if (selectedTicketTypeId && tt.id.toLowerCase() === selectedTicketTypeId.toLowerCase()) {
                                 option.selected = true;
                             }
                             
@@ -123,11 +123,10 @@
                     .catch(err => console.error("Error fetching ticket types:", err));
             }
 
-            // Gọi lúc ban đầu nếu đã có EventId (khi redirect lại sau validation lỗi)
+            // Gọi lúc ban đầu nếu đã có EventId (khi mở từ trang Detail sự kiện hoặc validation lỗi)
             const initialEventId = eventSelect.value;
             const initialTicketTypeId = "@Model.TicketTypeId";
             if (initialEventId) {
-                // Chỉ pass param thứ 2 nếu valid guid format
                 const hasValidGuid = initialTicketTypeId && initialTicketTypeId !== "00000000-0000-0000-0000-000000000000";
                 loadTicketTypes(initialEventId, hasValidGuid ? initialTicketTypeId : null);
             }

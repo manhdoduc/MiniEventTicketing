@@ -13,11 +13,20 @@ public class BookingsController(
     IBookingService bookingService,
     IEventService eventService) : Controller
 {
-    // GET: /Bookings/Create
-    public async Task<IActionResult> Create()
+    // GET: /Bookings/Create?eventId=xxx&ticketTypeId=yyy
+    public async Task<IActionResult> Create([FromQuery] Guid? eventId = null, [FromQuery] Guid? ticketTypeId = null)
     {
-        await PopulateDropdownsAsync();
-        return View(new BookingCreateViewModel());
+        await PopulateDropdownsAsync(eventId);
+        var model = new BookingCreateViewModel();
+        if (eventId.HasValue)
+        {
+            model.EventId = eventId.Value;
+        }
+        if (ticketTypeId.HasValue)
+        {
+            model.TicketTypeId = ticketTypeId.Value;
+        }
+        return View(model);
     }
 
     // POST: /Bookings/Create
@@ -46,6 +55,87 @@ public class BookingsController(
 
         await PopulateDropdownsAsync(model.EventId);
         return View(model);
+    }
+
+    // GET: /Bookings
+    // GET: /Bookings/Index
+    public async Task<IActionResult> Index()
+    {
+        var bookings = await bookingService.GetMyBookingsAsync();
+        return View(bookings);
+    }
+
+    // GET: /Bookings/Details/5
+    public async Task<IActionResult> Details(Guid id)
+    {
+        try
+        {
+            var booking = await bookingService.GetByIdAsync(id);
+            if (booking == null) return NotFound();
+            return View(booking);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
+    }
+
+    // POST: /Bookings/Pay/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Pay(Guid id)
+    {
+        try
+        {
+            var result = await bookingService.PayAsync(id);
+            if (result)
+            {
+                TempData["Success"] = "Thanh toán thành công! Vé của bạn đã được xác nhận.";
+            }
+            else
+            {
+                TempData["Error"] = "Không tìm thấy thông tin đơn đặt vé.";
+            }
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
+        catch (InvalidOperationException ex)
+        {
+            TempData["Error"] = ex.Message;
+        }
+
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    // POST: /Bookings/Cancel/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Cancel(Guid id)
+    {
+        try
+        {
+            var result = await bookingService.CancelAsync(id);
+            if (result)
+            {
+                TempData["Success"] = "Đã hủy đơn đặt vé thành công và hoàn trả số lượng ghế.";
+            }
+            else
+            {
+                TempData["Error"] = "Không tìm thấy thông tin đơn đặt vé.";
+            }
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
+        catch (InvalidOperationException ex)
+        {
+            TempData["Error"] = ex.Message;
+        }
+
+        return RedirectToAction(nameof(Details), new { id });
     }
 
     // GET: /Bookings/Success/5

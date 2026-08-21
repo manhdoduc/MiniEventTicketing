@@ -1,0 +1,124 @@
+@model List<MiniEventTicketing.ViewModels.Booking.MyBookingListViewModel>
+@using MiniEventTicketing.Enums
+
+@if (!Model.Any())
+{
+    <div class="card bg-dark border-secondary p-4 text-center text-white-50">
+        <p class="mb-0">Không có đơn đặt vé nào trong mục này.</p>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var item in Model)
+        {
+            <div class="col-lg-6">
+                <div class="card h-100 bg-dark text-white border-secondary shadow-sm hover-shadow transition-all">
+                    <div class="card-body p-4 d-flex flex-column">
+                        @* Header *@
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                @if (item.Status == BookingStatus.Confirmed)
+                                {
+                                    <span class="badge bg-success font-monospace mb-1">🎟️ Mã vé: @item.BookingCode</span>
+                                }
+                                else if (item.Status == BookingStatus.PendingPayment)
+                                {
+                                    <span class="badge bg-warning text-dark font-monospace mb-1">🔒 Mã vé: [Chờ thanh toán]</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary font-monospace mb-1">❌ Mã vé: [Đã hủy]</span>
+                                }
+                                <h5 class="card-title fw-bold text-white mb-1">@item.EventTitle</h5>
+                                <div class="text-white-50 small">
+                                    <span>📍 @item.VenueName</span> • 
+                                    <span>🗓️ @item.EventStartDate.ToString("dd/MM/yyyy HH:mm")</span>
+                                </div>
+                            </div>
+                            <div>
+                                @switch (item.Status)
+                                {
+                                    case BookingStatus.PendingPayment:
+                                        <span class="badge bg-warning text-dark px-2 py-1">⏳ Chờ thanh toán</span>
+                                        break;
+                                    case BookingStatus.Confirmed:
+                                        <span class="badge bg-success px-2 py-1">✅ Đã thanh toán</span>
+                                        break;
+                                    case BookingStatus.Cancelled:
+                                        <span class="badge bg-danger px-2 py-1">❌ Đã hủy</span>
+                                        break;
+                                    default:
+                                        <span class="badge bg-secondary px-2 py-1">@item.Status</span>
+                                        break;
+                                }
+                            </div>
+                        </div>
+
+                        <hr class="border-secondary my-2" />
+
+                        @* Ticket Summary & Amount *@
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <span class="text-white-50 small d-block">Loại vé &amp; Số lượng:</span>
+                                <strong class="text-info">@string.Join(", ", item.TicketSummary)</strong>
+                            </div>
+                            <div class="text-end">
+                                <span class="text-white-50 small d-block">Tổng tiền:</span>
+                                <strong class="text-danger fs-5">@item.TotalAmount.ToString("N0") ₫</strong>
+                            </div>
+                        </div>
+
+                        @* Status Details / Alerts *@
+                        @if (item.Status == BookingStatus.PendingPayment)
+                        {
+                            var isExpired = DateTime.UtcNow > item.PaymentDeadline;
+                            if (isExpired)
+                            {
+                                <div class="alert alert-danger py-2 px-3 small mb-3 border-0">
+                                    ⚠️ Đã quá thời hạn thanh toán (@item.PaymentDeadline.ToLocalTime().ToString("dd/MM/yyyy HH:mm")).
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning py-2 px-3 small mb-3 border-0 text-dark">
+                                    ⏳ Hạn thanh toán: <strong>@item.PaymentDeadline.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</strong>
+                                </div>
+                            }
+                        }
+                        else if (item.Status == BookingStatus.Confirmed)
+                        {
+                            <div class="alert alert-success py-2 px-3 small mb-3 border-0 bg-opacity-25 text-success">
+                                🎟️ Vé đã kích hoạt! Bấm "Xem chi tiết vé &amp; QR" để lấy mã vào cổng.
+                            </div>
+                        }
+
+                        @* Action Buttons *@
+                        <div class="mt-auto pt-2 d-flex gap-2">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-info btn-sm flex-fill">
+                                🔍 Xem chi tiết vé @(item.Status == BookingStatus.Confirmed ? "& QR" : "")
+                            </a>
+
+                            @if (item.Status == BookingStatus.PendingPayment && DateTime.UtcNow <= item.PaymentDeadline)
+                            {
+                                <form asp-action="Pay" asp-route-id="@item.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('Xác nhận thanh toán đơn đặt vé này?');">
+                                        💳 Thanh toán
+                                    </button>
+                                </form>
+
+                                <form asp-action="Cancel" asp-route-id="@item.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Bạn có chắc chắn muốn hủy đơn vé này không? Số lượng ghế sẽ được hoàn trả.');">
+                                        ❌ Hủy
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

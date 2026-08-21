@@ -23,6 +23,31 @@ public class BookingViewModel
     [Display(Name = "Thời hạn thanh toán")]
     public DateTime PaymentDeadline { get; set; }
 
+    [Display(Name = "Thời gian thanh toán")]
+    public DateTime? PaidAt { get; set; }
+
+    [Display(Name = "Thời gian đặt")]
+    public DateTime CreatedAt { get; set; }
+
+    [Display(Name = "Địa chỉ nhận vé/liên hệ")]
+    public string? ShippingAddress { get; set; }
+
+    [Display(Name = "Địa điểm")]
+    public string VenueName { get; set; } = string.Empty;
+
+    [Display(Name = "Địa chỉ tổ chức")]
+    public string VenueAddress { get; set; } = string.Empty;
+
+    [Display(Name = "Thời gian diễn ra")]
+    public DateTime EventStartDate { get; set; }
+
+    public string? EventBannerUrl { get; set; }
+
+    public string? QrCodeDataUrl { get; set; }
+
+    public bool CanPay => Status == BookingStatus.PendingPayment && DateTime.UtcNow <= PaymentDeadline;
+    public bool CanCancel => Status == BookingStatus.PendingPayment;
+
     public List<BookingItemViewModel> Items { get; set; } = [];
 }
 

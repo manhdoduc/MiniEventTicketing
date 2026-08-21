@@ -80,12 +80,48 @@
     </div>
 
     @* Actions *@
-    <div class="d-flex gap-2 justify-content-center">
-        <a asp-controller="Bookings" asp-action="Create" class="btn btn-primary">
-            🎫 Đặt vé khác
-        </a>
-        <a asp-controller="Events" asp-action="Index" class="btn btn-outline-secondary">
-            Xem sự kiện
+    <div class="card bg-light p-4 mb-4 text-center border-0 shadow-sm">
+        @if (Model.Status == MiniEventTicketing.Enums.BookingStatus.Confirmed && !string.IsNullOrEmpty(Model.QrCodeDataUrl))
+        {
+            <div class="mb-3">
+                <img src="@Model.QrCodeDataUrl" alt="QR Code" style="width: 150px; height: 150px;" class="shadow-sm rounded border bg-white p-2" />
+                <p class="text-success fw-bold small mt-2 mb-0 font-monospace">Mã vé: @Model.BookingCode</p>
+                <p class="text-muted small">Xuất trình mã QR tại cổng kiểm soát để vào sự kiện.</p>
+            </div>
+        }
+        else if (Model.Status == MiniEventTicketing.Enums.BookingStatus.PendingPayment)
+        {
+            <div class="p-3 mb-3 bg-warning bg-opacity-10 rounded border border-warning">
+                <div style="font-size: 2.5rem;">🔒</div>
+                <h6 class="fw-bold text-dark mt-2 mb-1">Mã vé &amp; QR Code đang bị khóa</h6>
+                <p class="text-muted small mb-0">
+                    Sau khi thanh toán thành công, hệ thống sẽ cấp mã vé chính thức và mã QR Code để vào cổng.
+                </p>
+            </div>
+        }
+
+        <div class="d-flex flex-wrap gap-2 justify-content-center">
+            @if (Model.CanPay)
+            {
+                <form asp-action="Pay" asp-route-id="@Model.Id" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-success fw-bold btn-lg px-4" onclick="return confirm('Xác nhận thanh toán đơn đặt vé?');">
+                        💳 Thanh toán ngay (Mock)
+                    </button>
+                </form>
+            }
+            <a asp-controller="Bookings" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-primary btn-lg">
+                🔍 Xem chi tiết vé
+            </a>
+            <a asp-controller="Bookings" asp-action="Index" class="btn btn-outline-dark btn-lg">
+                📋 Quản lý vé của tôi
+            </a>
+        </div>
+    </div>
+
+    <div class="text-center">
+        <a asp-controller="Events" asp-action="Index" class="text-muted small">
+            ← Quay về danh sách sự kiện
         </a>
     </div>
 

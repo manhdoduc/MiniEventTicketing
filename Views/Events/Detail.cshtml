@@ -109,9 +109,18 @@
                                             }
                                         </td>
                                         <td class="text-end">
-                                            <a asp-action="AdjustStock" asp-route-id="@t.Id" class="btn btn-sm btn-outline-warning">
-                                                ⚙️
-                                            </a>
+                                            @if (t.AvailableSeats > 0)
+                                            {
+                                                <a asp-controller="Bookings" asp-action="Create" asp-route-eventId="@Model.Id" asp-route-ticketTypeId="@t.Id" class="btn btn-sm btn-success me-1">
+                                                    🎟️ Đặt vé
+                                                </a>
+                                            }
+                                            @if (User.IsInRole("Administrator") || User.IsInRole("Organizer"))
+                                            {
+                                                <a asp-action="AdjustStock" asp-route-id="@t.Id" class="btn btn-sm btn-outline-warning" title="Điều chỉnh số lượng">
+                                                    ⚙️
+                                                </a>
+                                            }
                                         </td>
                                     </tr>
                                 }
@@ -138,22 +147,25 @@
                 <div class="card-body p-3">
                     <h6 class="fw-bold mb-3">Thao tác</h6>
                     <div class="d-grid gap-2">
-                        <a asp-controller="Bookings" asp-action="Create"
-                           class="btn btn-primary">
+                        <a asp-controller="Bookings" asp-action="Create" asp-route-eventId="@Model.Id"
+                           class="btn btn-primary btn-lg fw-bold">
                             🎫 Đặt vé sự kiện này
                         </a>
-                        <a asp-controller="Events" asp-action="BookingHistory" asp-route-id="@Model.Id"
-                           class="btn btn-outline-info">
-                            📋 Lịch sử Booking
-                        </a>
-                        <a asp-action="Edit" asp-route-id="@Model.Id"
-                           class="btn btn-outline-secondary">
-                            ✏️ Chỉnh sửa
-                        </a>
-                        <a asp-action="Delete" asp-route-id="@Model.Id"
-                           class="btn btn-outline-danger">
-                            🗑️ Xóa
-                        </a>
+                        @if (User.IsInRole("Administrator") || User.IsInRole("Organizer"))
+                        {
+                            <a asp-controller="Events" asp-action="BookingHistory" asp-route-id="@Model.Id"
+                               class="btn btn-outline-info">
+                                📋 Lịch sử Booking
+                            </a>
+                            <a asp-action="Edit" asp-route-id="@Model.Id"
+                               class="btn btn-outline-secondary">
+                                ✏️ Chỉnh sửa
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@Model.Id"
+                               class="btn btn-outline-danger">
+                                🗑️ Xóa
+                            </a>
+                        }
                         <a asp-action="Index" class="btn btn-link text-muted">
                             ← Quay lại danh sách
                         </a>

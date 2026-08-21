@@ -96,14 +96,24 @@ public class BookingService(
         if (booking.UserId != currentUser.UserId)
             throw new UnauthorizedAccessException("Bạn không có quyền truy cập booking này.");
 
+        var isConfirmed = booking.Status == BookingStatus.Confirmed;
+
         return new BookingViewModel
         {
             Id              = booking.Id,
-            BookingCode     = booking.BookingCode,
+            BookingCode     = isConfirmed ? booking.BookingCode : "[Chờ thanh toán]",
             EventTitle      = booking.Event?.Title ?? string.Empty,
+            EventBannerUrl  = booking.Event?.BannerUrl,
+            VenueName       = booking.Event?.Venue?.Name ?? string.Empty,
+            VenueAddress    = booking.Event?.Venue?.Address ?? string.Empty,
+            EventStartDate  = booking.Event?.StartDate ?? DateTime.MinValue,
             TotalAmount     = booking.TotalAmount,
             Status          = booking.Status,
             PaymentDeadline = booking.PaymentDeadline,
+            PaidAt          = booking.PaidAt,
+            CreatedAt       = booking.CreatedAt,
+            ShippingAddress = booking.ShippingAddress,
+            QrCodeDataUrl   = isConfirmed ? GenerateQrCodeDataUrl(booking.BookingCode) : null,
             Items           = booking.BookingItems.Select(bi => new BookingItemViewModel
             {
                 TicketTypeName = bi.TicketType?.Name ?? string.Empty,
@@ -113,6 +123,87 @@ public class BookingService(
         };
     }
 
+    public async Task<List<MyBookingListViewModel>> GetMyBookingsAsync()
+    {
+        var userId = currentUser.UserId;
+        if (userId == Guid.Empty)
+            throw new InvalidOperationException("Bạn cần đăng nhập để xem lịch sử vé.");
+
+        var bookings = await bookingRepository.GetBookingsByUserIdAsync(userId);
+
+        return bookings.Select(b => new MyBookingListViewModel
+        {
+            Id             = b.Id,
+            BookingCode    = b.Status == BookingStatus.Confirmed ? b.BookingCode : "[Chờ thanh toán]",
+            EventTitle     = b.Event?.Title ?? "N/A",
+            EventBannerUrl = b.Event?.BannerUrl,
+            VenueName      = b.Event?.Venue?.Name ?? "N/A",
+            EventStartDate = b.Event?.StartDate ?? DateTime.MinValue,
+            TotalAmount    = b.TotalAmount,
+            Status         = b.Status,
+            PaymentDeadline = b.PaymentDeadline,
+            CreatedAt      = b.CreatedAt,
+            TicketSummary  = b.BookingItems.Select(bi => $"{bi.Quantity}x {bi.TicketType?.Name ?? "Vé"}").ToList()
+        }).ToList();
+    }
+
+    public async Task<bool> PayAsync(Guid bookingId)
+    {
+        var booking = await bookingRepository.GetBookingForUpdateAsync(bookingId);
+        if (booking == null) return false;
+
+        if (booking.UserId != currentUser.UserId)
+            throw new UnauthorizedAccessException("Bạn không có quyền thanh toán đơn đặt vé này.");
+
+        if (booking.Status != BookingStatus.PendingPayment)
+            throw new InvalidOperationException("Đơn đặt vé này không ở trạng thái chờ thanh toán.");
+
+        if (DateTime.UtcNow > booking.PaymentDeadline)
+            throw new InvalidOperationException("Đơn đặt vé đã quá hạn thanh toán.");
+
+        booking.Status = BookingStatus.Confirmed;
+        booking.PaidAt = DateTime.UtcNow;
+
+        await unitOfWork.SaveChangesAsync();
+        logger.LogInformation("Booking {BookingId} successfully paid (Mock)", booking.Id);
+        return true;
+    }
+
+    public async Task<bool> CancelAsync(Guid bookingId)
+    {
+        var booking = await bookingRepository.GetBookingForUpdateAsync(bookingId);
+        if (booking == null) return false;
+
+        if (booking.UserId != currentUser.UserId)
+            throw new UnauthorizedAccessException("Bạn không có quyền hủy đơn đặt vé này.");
+
+        if (booking.Status != BookingStatus.PendingPayment)
+            throw new InvalidOperationException("Chỉ có thể hủy đơn đặt vé đang chờ thanh toán.");
+
+        await using var transaction = await unitOfWork.BeginTransactionAsync();
+        try
+        {
+            // 1. Cập nhật trạng thái thành Cancelled
+            booking.Status = BookingStatus.Cancelled;
+
+            // 2. Hoàn lại số ghế cho từng loại vé
+            foreach (var item in booking.BookingItems)
+            {
+                await bookingRepository.ReleaseSeatsAsync(item.TicketTypeId, item.Quantity);
+            }
+
+            await unitOfWork.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            logger.LogInformation("Booking {BookingId} cancelled and seats released", booking.Id);
+            return true;
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
+    }
 
     public async Task<List<EventBookingHistoryViewModel>> GetBookingHistoryByEventAsync(Guid eventId)
     {
@@ -136,5 +227,15 @@ public class BookingService(
         var datePart   = DateTime.UtcNow.ToString("yyyyMMdd");
         var randomPart = Guid.NewGuid().ToString("N")[..8].ToUpper();
         return $"BK-{datePart}-{randomPart}";
+    }
+
+    /// <summary>Sinh ảnh QR Code dạng Data URL Base64 bằng thư viện QRCoder</summary>
+    private static string GenerateQrCodeDataUrl(string text)
+    {
+        using var qrGenerator = new QRCoder.QRCodeGenerator();
+        using var qrCodeData  = qrGenerator.CreateQrCode(text, QRCoder.QRCodeGenerator.ECCLevel.Q);
+        var qrCode            = new QRCoder.PngByteQRCode(qrCodeData);
+        byte[] qrBytes        = qrCode.GetGraphic(20);
+        return $"data:image/png;base64,{Convert.ToBase64String(qrBytes)}";
     }
 }
