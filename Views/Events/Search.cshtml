@@ -35,10 +35,9 @@
                     <label class="form-label">Trạng thái</label>
                     <select name="Status" class="form-select">
                         <option value="">-- Tất cả trạng thái --</option>
-                        <!option value="@((int)EventStatus.Draft)" @(searchRequest.Status == EventStatus.Draft ? "selected" : "")>Draft</!option>
-                        <!option value="@((int)EventStatus.Published)" @(searchRequest.Status == EventStatus.Published ? "selected" : "")>Published</!option>
-                        <!option value="@((int)EventStatus.Cancelled)" @(searchRequest.Status == EventStatus.Cancelled ? "selected" : "")>Cancelled</!option>
-                        <!option value="@((int)EventStatus.Completed)" @(searchRequest.Status == EventStatus.Completed ? "selected" : "")>Completed</!option>
+                        <!option value="@((int)EventStatus.Published)" @(searchRequest.Status == EventStatus.Published ? "selected" : "")>Đang mở bán</!option>
+                        <!option value="@((int)EventStatus.Cancelled)" @(searchRequest.Status == EventStatus.Cancelled ? "selected" : "")>Đã hủy</!option>
+                        <!option value="@((int)EventStatus.Completed)" @(searchRequest.Status == EventStatus.Completed ? "selected" : "")>Đã kết thúc</!option>
                     </select>
                 </div>
                 <div class="col-md-3">
@@ -95,16 +94,13 @@
                             @switch (evt.Status)
                             {
                                 case EventStatus.Published:
-                                    <span class="badge bg-success">Published</span>
-                                    break;
-                                case EventStatus.Draft:
-                                    <span class="badge bg-secondary">Draft</span>
+                                    <span class="badge bg-success">Đang mở bán</span>
                                     break;
                                 case EventStatus.Cancelled:
-                                    <span class="badge bg-danger">Cancelled</span>
+                                    <span class="badge bg-danger">Đã hủy</span>
                                     break;
                                 case EventStatus.Completed:
-                                    <span class="badge bg-dark">Completed</span>
+                                    <span class="badge bg-secondary">Đã kết thúc</span>
                                     break;
                             }
                         </span>

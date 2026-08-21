@@ -33,4 +33,7 @@ public interface IBookingRepository
     /// Hoàn trả lại AvailableSeats khi hủy vé bằng SQL UPDATE nguyên tử.
     /// </summary>
     Task<int> ReleaseSeatsAsync(Guid ticketTypeId, int quantity);
+
+    /// <summary>Lấy danh sách các đơn PendingPayment đã quá hạn PaymentDeadline để chạy Job hủy tự động</summary>
+    Task<List<Booking>> GetExpiredPendingBookingsAsync();
 }

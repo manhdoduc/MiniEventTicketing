@@ -87,4 +87,12 @@ public class BookingRepository(ApplicationDbContext context) : IBookingRepositor
                WHERE Id = {ticketTypeId} 
                  AND IsDeleted = 0");
     }
+
+    public async Task<List<Booking>> GetExpiredPendingBookingsAsync()
+    {
+        return await context.Bookings
+            .Include(b => b.BookingItems)
+            .Where(b => b.Status == Enums.BookingStatus.PendingPayment && b.PaymentDeadline <= DateTime.UtcNow)
+            .ToListAsync();
+    }
 }

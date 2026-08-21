@@ -15,7 +15,7 @@ public class Event : BaseEntity
 
     public DateTime StartDate { get; set; }
     public DateTime EndDate { get; set; }
-    public EventStatus Status { get; set; } = EventStatus.Draft;
+    public EventStatus Status { get; set; } = EventStatus.Published;
 
 
     // Navigation

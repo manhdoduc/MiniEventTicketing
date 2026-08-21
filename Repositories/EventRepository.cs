@@ -95,5 +95,28 @@ public class EventRepository(ApplicationDbContext context) : IEventRepository
         return query;
     }
 
+    public async Task<IEnumerable<Event>> GetActivePublishedEventsAsync()
+    {
+        return await context.Events
+            .AsNoTracking()
+            .Where(e => e.Status == Enums.EventStatus.Published && e.EndDate > DateTime.UtcNow)
+            .OrderBy(e => e.StartDate)
+            .ToListAsync();
+    }
 
+    public async Task<List<Event>> GetEventsToCompleteAsync()
+    {
+        return await context.Events
+            .Where(e => e.Status == Enums.EventStatus.Published && e.EndDate <= DateTime.UtcNow)
+            .ToListAsync();
+    }
+
+    public async Task<List<Event>> GetEventsToCleanupAsync()
+    {
+        var oneDayAgo = DateTime.UtcNow.AddDays(-1);
+        return await context.Events
+            .Where(e => (e.Status == Enums.EventStatus.Completed && e.EndDate <= oneDayAgo)
+                     || (e.Status == Enums.EventStatus.Cancelled && (e.UpdatedAt ?? e.CreatedAt) <= oneDayAgo))
+            .ToListAsync();
+    }
 }

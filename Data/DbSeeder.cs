@@ -23,6 +23,16 @@ public static class DbSeeder
         // Migrate DB đã được thực hiện ở Program.cs
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
+        // ── Tự động fix dữ liệu sự kiện tương thích enum mới ─────────────────
+        try
+        {
+            await context.Database.ExecuteSqlRawAsync(
+                @"UPDATE Events SET Status = 1 WHERE Status = 0;
+                  UPDATE Events SET IsDeleted = 0, DeletedAt = NULL, DeletedBy = NULL 
+                  WHERE Status = 1 AND EndDate > GETUTCDATE() AND IsDeleted = 1;");
+        }
+        catch { }
+
         // ── 1. Seed ApplicationUsers (Admin, Organizer, User) ──────────────────
         var usersToSeed = new List<(ApplicationUser User, string Role)>
         {
@@ -286,7 +296,7 @@ public static class DbSeeder
                     OrganizerId  = DemoUserId,
                     StartDate    = new DateTime(2026, 10, 10, 10, 0, 0),
                     EndDate      = new DateTime(2026, 10, 12, 22, 0, 0),
-                    Status       = EventStatus.Draft,
+                    Status       = EventStatus.Published,
                     TicketTypes  =
                     [
                         new TicketType
@@ -383,7 +393,7 @@ public static class DbSeeder
                     OrganizerId = DemoUserId,
                     StartDate   = new DateTime(2026, 12, 24, 19, 30, 0),
                     EndDate     = new DateTime(2026, 12, 24, 23, 0, 0),
-                    Status      = EventStatus.Draft,
+                    Status      = EventStatus.Published,
                     TicketTypes =
                     [
                         new() { Name = "General", Price = 700000, TotalSeats = 900, AvailableSeats = 900 }
@@ -481,7 +491,7 @@ public static class DbSeeder
                     OrganizerId = DemoUserId,
                     StartDate   = new DateTime(2027, 3, 15, 9, 0, 0),
                     EndDate     = new DateTime(2027, 3, 17, 22, 0, 0),
-                    Status      = EventStatus.Draft,
+                    Status      = EventStatus.Published,
                     TicketTypes =
                     [
                         new() { Name = "Day Pass", Price = 120000, TotalSeats = 1500, AvailableSeats = 1500 }

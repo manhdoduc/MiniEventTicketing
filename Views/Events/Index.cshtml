@@ -54,16 +54,13 @@
                             @switch (evt.Status)
                             {
                                 case EventStatus.Published:
-                                    <span class="badge bg-success">Published</span>
-                                    break;
-                                case EventStatus.Draft:
-                                    <span class="badge bg-secondary">Draft</span>
+                                    <span class="badge bg-success">Đang mở bán</span>
                                     break;
                                 case EventStatus.Cancelled:
-                                    <span class="badge bg-danger">Cancelled</span>
+                                    <span class="badge bg-danger">Đã hủy</span>
                                     break;
                                 case EventStatus.Completed:
-                                    <span class="badge bg-dark">Completed</span>
+                                    <span class="badge bg-secondary">Đã kết thúc</span>
                                     break;
                             }
                         </span>

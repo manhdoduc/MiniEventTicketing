@@ -36,6 +36,7 @@
                 <dt class="col-5">Thời hạn TT</dt>
                 <dd class="col-7 text-danger fw-semibold">
                     @Model.PaymentDeadline.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                    <span class="d-block text-muted small fw-normal">(trong vòng 60 phút kể từ lúc đặt)</span>
                 </dd>
             </dl>
         </div>

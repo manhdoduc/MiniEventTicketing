@@ -23,5 +23,12 @@ public interface IEventRepository
 
     IQueryable<Event> GetSearchQueryable(EventSearch request);
 
+    /// <summary>Lấy danh sách các sự kiện đang mở bán và còn hạn để phục vụ đặt vé</summary>
+    Task<IEnumerable<Event>> GetActivePublishedEventsAsync();
 
+    /// <summary>Lấy danh sách sự kiện Published đã kết thúc (EndDate <= Now) để chuyển sang Completed</summary>
+    Task<List<Event>> GetEventsToCompleteAsync();
+
+    /// <summary>Lấy danh sách sự kiện Completed hoặc Cancelled quá 1 ngày để tự động xóa mềm</summary>
+    Task<List<Event>> GetEventsToCleanupAsync();
 }

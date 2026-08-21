@@ -29,7 +29,7 @@ public class EventCreateViewModel
     public DateTime EndDate { get; set; }
 
     [Display(Name = "Trạng thái")]
-    public EventStatus Status { get; set; } = EventStatus.Draft;
+    public EventStatus Status { get; set; } = EventStatus.Published;
 
     public List<TicketTypeCreateViewModel> TicketTypes { get; set; } = [];
 

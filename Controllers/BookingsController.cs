@@ -177,7 +177,12 @@ public class BookingsController(
 
     private async Task PopulateDropdownsAsync(Guid? selectedEventId = null)
     {
-        var events = await eventService.GetAllAsync();
-        ViewBag.Events = new SelectList(events, "Id", "Title", selectedEventId);
+        var allEvents = await eventService.GetAllAsync();
+        var activeEvents = allEvents
+            .Where(e => (e.Status == Enums.EventStatus.Published && e.EndDate > DateTime.UtcNow)
+                     || (selectedEventId.HasValue && e.Id == selectedEventId.Value))
+            .ToList();
+
+        ViewBag.Events = new SelectList(activeEvents, "Id", "Title", selectedEventId);
     }
 }

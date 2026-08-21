@@ -216,3 +216,103 @@ footer {
 .fade-in-up {
     animation: fadeInUp 0.5s ease both;
 }
+
+/* ── Print / PDF Export Styles ──────────────────────────────── */
+@media print {
+    /* Hide layout navigation, footer, alerts, buttons, forms */
+    nav, 
+    header, 
+    footer, 
+    .navbar, 
+    .no-print, 
+    .toast-container,
+    form, 
+    button, 
+    .btn,
+    #adminDropdown {
+        display: none !important;
+    }
+
+    body {
+        background-color: #ffffff !important;
+        color: #111111 !important;
+        font-size: 12pt;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .container {
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    /* Format Ticket Card cleanly for A4 paper / PDF */
+    .ticket-card {
+        background-color: #ffffff !important;
+        color: #111111 !important;
+        border: 2px dashed #333333 !important;
+        border-radius: 10px !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        page-break-inside: avoid;
+    }
+
+    .ticket-card .card-header {
+        background: #f8f9fa !important;
+        color: #111111 !important;
+        border-bottom: 2px solid #333333 !important;
+        padding: 1.5rem !important;
+    }
+
+    .ticket-card .card-header h3 {
+        color: #111111 !important;
+    }
+
+    .ticket-card .card-body {
+        background-color: #ffffff !important;
+        color: #111111 !important;
+    }
+
+    .ticket-card .text-white,
+    .ticket-card .text-white-50 {
+        color: #212529 !important;
+    }
+
+    .ticket-card .border-secondary {
+        border-color: #dee2e6 !important;
+    }
+
+    .ticket-card .table {
+        color: #111111 !important;
+        border-color: #dee2e6 !important;
+    }
+
+    .ticket-card .table-dark {
+        background-color: #ffffff !important;
+        color: #111111 !important;
+    }
+
+    .ticket-card .table-dark thead th {
+        background-color: #f1f3f5 !important;
+        color: #111111 !important;
+        border-bottom: 2px solid #333333 !important;
+    }
+
+    .ticket-card .table-dark tbody td {
+        background-color: #ffffff !important;
+        color: #111111 !important;
+        border-bottom: 1px solid #dee2e6 !important;
+    }
+
+    .ticket-card .text-info,
+    .ticket-card .text-danger {
+        color: #000000 !important;
+    }
+
+    .ticket-card .badge {
+        border: 1px solid #666666 !important;
+        color: #000000 !important;
+    }
+}

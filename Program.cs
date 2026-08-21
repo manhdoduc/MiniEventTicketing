@@ -1,5 +1,7 @@
 using FluentValidation;
 using FluentValidation.AspNetCore;
+using Hangfire;
+using Hangfire.SqlServer;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Identity;
 using MiniEventTicketing.Common.Constants;
@@ -77,6 +79,23 @@ try
     builder.Services.AddScoped<IDashboardService, DashboardService>();
     builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
     builder.Services.AddScoped<IStorageServices, LocalStorageServices>();
+    builder.Services.AddScoped<ITicketingBackgroundService, TicketingBackgroundService>();
+
+    // Configure Hangfire
+    builder.Services.AddHangfire(configuration => configuration
+        .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+        .UseSimpleAssemblyNameTypeSerializer()
+        .UseRecommendedSerializerSettings()
+        .UseSqlServerStorage(builder.Configuration.GetConnectionString("DefaultConnection"), new SqlServerStorageOptions
+        {
+            CommandBatchMaxTimeout = TimeSpan.FromMinutes(5),
+            SlidingInvisibilityTimeout = TimeSpan.FromMinutes(5),
+            QueuePollInterval = TimeSpan.Zero,
+            UseRecommendedIsolationLevel = true,
+            DisableGlobalLocks = true
+        }));
+
+    builder.Services.AddHangfireServer();
 
     // Configure Identity
     builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>()
@@ -270,6 +289,25 @@ try
     app.UseAuthentication();
     app.UseMiddleware<MiniEventTicketing.Middlewares.SecurityLoggingMiddleware>();
     app.UseAuthorization();
+
+    // ── Hangfire Dashboard & Background Jobs ────────────────────────────────
+    app.UseHangfireDashboard("/hangfire", new DashboardOptions
+    {
+        DashboardTitle = "Mini Ticketing - Background Jobs",
+        Authorization  = new[] { new MiniEventTicketing.Common.Filters.HangfireAuthorizationFilter() }
+    });
+
+    // 1. Quét và tự động hủy đơn đặt vé quá hạn mỗi 1 phút
+    RecurringJob.AddOrUpdate<ITicketingBackgroundService>(
+        "cancel-expired-bookings",
+        service => service.ProcessExpiredBookingsAsync(),
+        Cron.Minutely());
+
+    // 2. Quét và dọn dẹp các sự kiện hết hạn / đã hủy sau 1 ngày (chạy mỗi giờ)
+    RecurringJob.AddOrUpdate<ITicketingBackgroundService>(
+        "cleanup-expired-events",
+        service => service.ProcessExpiredAndCancelledEventsAsync(),
+        Cron.Hourly());
 
     app.MapControllerRoute(
         name: "default",

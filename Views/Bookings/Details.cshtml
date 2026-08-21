@@ -6,19 +6,19 @@
 }
 
 <div class="container py-4" style="max-width: 860px;">
-    @* Navigation Bar *@
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    @* Navigation Bar (Hidden when printing/exporting PDF) *@
+    <div class="d-flex justify-content-between align-items-center mb-3 no-print">
         <a asp-action="Index" class="btn btn-outline-light btn-sm">
             ← Quay lại Vé của tôi
         </a>
         <div class="d-flex gap-2">
-            <button onclick="window.print()" class="btn btn-outline-secondary btn-sm text-white">
-                🖨️ In vé (Print)
+            <button onclick="window.print()" class="btn btn-outline-info btn-sm text-white fw-bold shadow-sm">
+                🖨️ In vé / Xuất PDF (Print/Export)
             </button>
         </div>
     </div>
 
-    @* Electronic Ticket Card *@
+    @* Electronic Ticket Card (The only area printed) *@
     <div class="card bg-dark text-white border-secondary shadow-lg overflow-hidden ticket-card">
         @* Ticket Header *@
         <div class="card-header bg-gradient p-4 text-white position-relative" style="background: linear-gradient(135deg, #1f4037 0%, #99f2c8 100%);">
@@ -119,11 +119,16 @@
                     @if (Model.Status == BookingStatus.PendingPayment)
                     {
                         var isExpired = DateTime.UtcNow > Model.PaymentDeadline;
+                        var remainingMins = Math.Max(0, (int)Math.Ceiling((Model.PaymentDeadline - DateTime.UtcNow).TotalMinutes));
                         <div class="alert @(isExpired ? "alert-danger" : "alert-warning") py-2 px-3 small mb-0">
                             <strong>Hạn chót thanh toán:</strong> @Model.PaymentDeadline.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
                             @if (isExpired)
                             {
                                 <span class="d-block text-danger fw-bold">⚠️ Đơn đặt vé này đã hết thời gian giữ chỗ.</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark ms-1">Còn @remainingMins phút</span>
                             }
                         </div>
                     }
@@ -178,10 +183,10 @@
                 </table>
             </div>
 
-            @* Action Buttons for Pending Booking *@
+            @* Action Buttons for Pending Booking (Hidden when printing) *@
             @if (Model.CanPay || Model.CanCancel)
             {
-                <div class="card bg-black bg-opacity-50 border-secondary p-4 mt-4 text-center">
+                <div class="card bg-black bg-opacity-50 border-secondary p-4 mt-4 text-center no-print">
                     <h6 class="fw-bold text-white mb-2">Thao tác cho đơn vé này</h6>
                     <p class="text-white-50 small mb-3">
                         Vui lòng thanh toán trước thời hạn để giữ chỗ vé của bạn hoặc hủy đơn nếu đổi ý.
@@ -209,6 +214,12 @@
                     </div>
                 </div>
             }
+
+            @* Printed Ticket Footer (Only visible on paper / PDF export) *@
+            <div class="d-none d-print-block mt-4 pt-3 border-top border-secondary text-center text-dark small">
+                <p class="mb-1 fw-bold">🎫 Vé điện tử chính thức — Mini Event Ticketing Platform</p>
+                <p class="mb-0 text-muted">Vui lòng xuất trình mã QR trên vé này tại cổng kiểm soát trước giờ diễn ra sự kiện.</p>
+            </div>
         </div>
     </div>
 </div>

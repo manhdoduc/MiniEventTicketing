@@ -10,6 +10,7 @@ namespace MiniEventTicketing.Services;
 
 public class BookingService(
     IBookingRepository bookingRepository,
+    IEventRepository eventRepository,
     IUnitOfWork unitOfWork,
     ICurrentUserService currentUser,
     ILogger<BookingService> logger) : IBookingService
@@ -26,11 +27,22 @@ public class BookingService(
             if (userId == Guid.Empty)
                 throw new InvalidOperationException("Bạn cần đăng nhập để đặt vé.");
 
+            // ── Bước 1.1: Kiểm tra Event có đang mở bán và còn hạn không ────────
+            var eventEntity = await eventRepository.GetByIdAsync(model.EventId);
+            if (eventEntity == null)
+                throw new InvalidOperationException("Sự kiện không tồn tại.");
+
+            if (eventEntity.Status != EventStatus.Published || eventEntity.EndDate <= DateTime.UtcNow)
+                throw new InvalidOperationException("Sự kiện này hiện không mở bán hoặc đã kết thúc.");
+
             // ── Bước 2: Lấy thông tin TicketType (no-tracking, chỉ đọc giá + tên) ─
             var ticketType = await bookingRepository.GetTicketTypeInfoAsync(model.TicketTypeId);
 
             if (ticketType == null)
                 throw new InvalidOperationException("Loại vé không tồn tại.");
+
+            if (ticketType.EventId != model.EventId)
+                throw new InvalidOperationException("Loại vé không thuộc sự kiện này.");
 
             // ── Bước 3: Atomic reservation — trừ AvailableSeats trực tiếp bằng SQL ─
             //    UPDATE ... SET AvailableSeats -= @qty WHERE AvailableSeats >= @qty
@@ -53,7 +65,7 @@ public class BookingService(
                 BookingCode     = GenerateBookingCode(),
                 TotalAmount     = ticketType.Price * model.Quantity,
                 Status          = BookingStatus.PendingPayment,
-                PaymentDeadline = DateTime.UtcNow.AddHours(24),
+                PaymentDeadline = DateTime.UtcNow.AddHours(1), // Hạn thanh toán 1 giờ
                 ShippingAddress = model.ShippingAddress,
 
                 BookingItems =
