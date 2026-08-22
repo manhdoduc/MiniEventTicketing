@@ -43,4 +43,20 @@ public class SecurityLogService(
             CreatedByName = l.CreatedBy.HasValue && userDict.TryGetValue(l.CreatedBy.Value, out var name) ? name : "System / Anonymous"
         });
     }
+
+    public async Task LogAsync(string action, string result, string? details = null, Guid? userId = null, string? ipAddress = null)
+    {
+        var log = new SecurityLog
+        {
+            Id = Guid.NewGuid(),
+            Action = action,
+            Result = result,
+            Details = details,
+            IpAddress = ipAddress,
+            CreatedAt = DateTime.UtcNow,
+            CreatedBy = userId
+        };
+
+        await securityLogRepository.AddAsync(log);
+    }
 }

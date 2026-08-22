@@ -16,7 +16,7 @@ public class VenueRepository(ApplicationDbContext context) : IVenueRepository
         return await context.Venues.AsNoTracking().ToListAsync();
     }
 
-    public async Task<Venue?> GetByIdTrackedAsync(Guid id)
+    public async Task<Venue?> GetForUpdateAsync(Guid id)
     {
         return await context.Venues.FindAsync(id);
     }

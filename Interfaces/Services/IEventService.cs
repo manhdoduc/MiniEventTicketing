@@ -1,4 +1,4 @@
-using MiniEventTicketing.Common.fillter;
+using MiniEventTicketing.Common.Filters;
 using MiniEventTicketing.Common.Pagination;
 using MiniEventTicketing.ViewModels.Event;
 
@@ -13,6 +13,9 @@ public interface IEventService
     /// <summary>Lấy chi tiết event theo Id, trả về null nếu không tồn tại</summary>
     Task<EventViewModel?> GetByIdAsync(Guid id);
 
+    /// <summary>Lấy thông tin event để phục vụ màn hình Edit</summary>
+    Task<EventUpdateViewModel?> GetForEditAsync(Guid id);
+
     /// <summary>Tạo event mới, tự sinh EventCode</summary>
     Task<EventViewModel> CreateAsync(EventCreateViewModel model);
 
@@ -24,6 +27,9 @@ public interface IEventService
 
     /// <summary>Tìm kiếm event theo điều kiện</summary>
     Task<PageResult<EventViewModel>> SearchAsync(EventSearch request);
+
+    /// <summary>Lấy danh sách các sự kiện đang mở bán và còn hạn để phục vụ đặt vé</summary>
+    Task<IEnumerable<EventViewModel>> GetActiveEventsForBookingAsync(Guid? selectedEventId = null);
 
     Task<string> UploadBannerAsync(IFormFile file, Guid eventId);
     Task<string> GetImageUrlAsync(Guid eventId);

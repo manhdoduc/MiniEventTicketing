@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using MiniEventTicketing.Common;
-using MiniEventTicketing.Common.fillter;
+using MiniEventTicketing.Common.Filters;
 using MiniEventTicketing.Common.Pagination;
 using MiniEventTicketing.Enums;
 using MiniEventTicketing.Interfaces.Repositories;
@@ -10,12 +10,13 @@ using MiniEventTicketing.Interfaces.Services;
 using MiniEventTicketing.Interfaces.Storage;
 using MiniEventTicketing.Models;
 using MiniEventTicketing.ViewModels.Event;
-using static System.Runtime.InteropServices.JavaScript.JSType;
+using System.Linq.Expressions;
 
 namespace MiniEventTicketing.Services;
 
 public class EventService(
     IEventRepository eventRepository,
+    IVenueRepository venueRepository,
     IUnitOfWork unitOfWork,
     ICurrentUserService currentUser, 
     ILogger<EventService> logger,
@@ -23,31 +24,7 @@ public class EventService(
 {
     public Task<PageResult<EventViewModel>> GetPagedAsync(PaginationParameters pagination)
     {
-        var query = eventRepository.GetQueryable().Select(e => new EventViewModel
-        {
-            Id            = e.Id,
-            EventCode     = e.EventCode,
-            Title         = e.Title,
-            Description   = e.Description,
-            BannerUrl     = e.BannerUrl,
-            StartDate     = e.StartDate,
-            EndDate       = e.EndDate,
-            Status        = e.Status,
-            VenueId       = e.VenueId,
-            VenueName     = e.Venue!.Name,
-            VenueCity     = e.Venue.City,
-            OrganizerName = e.Organizer != null ? e.Organizer.UserName! : string.Empty,
-            RowVersion    = e.RowVersion,
-            TicketTypes   = e.TicketTypes.Select(t => new TicketTypeViewModel
-            {
-                Id             = t.Id,
-                Name           = t.Name,
-                Description    = t.Description,
-                Price          = t.Price,
-                TotalSeats     = t.TotalSeats,
-                AvailableSeats = t.AvailableSeats
-            })
-        });
+        var query = eventRepository.GetQueryable().Select(EventProjection);
         return query.ToPageResultAsync(pagination);
     }
 
@@ -65,8 +42,39 @@ public class EventService(
         return MapToViewModel(eventEntity);
     }
 
+    public async Task<EventUpdateViewModel?> GetForEditAsync(Guid id)
+    {
+        var eventEntity = await eventRepository.GetByIdAsync(id);
+        if (eventEntity == null) return null;
+
+        return new EventUpdateViewModel
+        {
+            Id = eventEntity.Id,
+            Title = eventEntity.Title,
+            Description = eventEntity.Description,
+            BannerUrl = eventEntity.BannerUrl,
+            VenueId = eventEntity.VenueId,
+            StartDate = eventEntity.StartDate,
+            EndDate = eventEntity.EndDate,
+            Status = eventEntity.Status,
+            RowVersion = eventEntity.RowVersion
+        };
+    }
+
     public async Task<EventViewModel> CreateAsync(EventCreateViewModel model)
     {
+        var venue = await venueRepository.GetByIdAsync(model.VenueId);
+        if (venue == null)
+        {
+            throw new InvalidOperationException("Địa điểm không tồn tại.");
+        }
+
+        var totalTicketSeats = model.TicketTypes?.Sum(t => t.TotalSeats) ?? 0;
+        if (totalTicketSeats > venue.TotalSeats)
+        {
+            throw new InvalidOperationException($"Tổng số lượng vé phát hành ({totalTicketSeats}) vượt quá sức chứa của địa điểm ({venue.TotalSeats}).");
+        }
+
         var eventEntity = new Event
         {
             EventCode = GenerateEventCode(),
@@ -99,7 +107,7 @@ public class EventService(
 
     public async Task<bool> UpdateAsync(EventUpdateViewModel model)
     {
-        var eventEntity = await eventRepository.GetByIdTrackedAsync(model.Id);
+        var eventEntity = await eventRepository.GetForUpdateAsync(model.Id);
         if (eventEntity == null) return false;
 
         if (eventEntity.OrganizerId != currentUser.UserId) return false; // Ensure the current user is the organizer of the event
@@ -129,7 +137,7 @@ public class EventService(
 
     public async Task<bool> DeleteAsync(Guid id)
     {
-        var eventEntity = await eventRepository.GetByIdTrackedAsync(id);
+        var eventEntity = await eventRepository.GetForUpdateAsync(id);
         if (eventEntity == null) return false;
         
         if (eventEntity.OrganizerId != currentUser.UserId) return false; 
@@ -142,32 +150,14 @@ public class EventService(
 
     public Task<PageResult<EventViewModel>> SearchAsync(EventSearch request)
     {
-        var query = eventRepository.GetSearchQueryable(request).Select(e => new EventViewModel
-        {
-            Id            = e.Id,
-            EventCode     = e.EventCode,
-            Title         = e.Title,
-            Description   = e.Description,
-            BannerUrl     = e.BannerUrl,
-            StartDate     = e.StartDate,
-            EndDate       = e.EndDate,
-            Status        = e.Status,
-            VenueId       = e.VenueId,
-            VenueName     = e.Venue!.Name,
-            VenueCity     = e.Venue.City,
-            OrganizerName = e.Organizer != null ? e.Organizer.UserName! : string.Empty,
-            RowVersion    = e.RowVersion,
-            TicketTypes   = e.TicketTypes.Select(t => new TicketTypeViewModel
-            {
-                Id             = t.Id,
-                Name           = t.Name,
-                Description    = t.Description,
-                Price          = t.Price,
-                TotalSeats     = t.TotalSeats,
-                AvailableSeats = t.AvailableSeats
-            })
-        });
+        var query = eventRepository.GetSearchQueryable(request).Select(EventProjection);
         return query.ToPageResultAsync(request);
+    }
+
+    public async Task<IEnumerable<EventViewModel>> GetActiveEventsForBookingAsync(Guid? selectedEventId = null)
+    {
+        var events = await eventRepository.GetActivePublishedEventsAsync(selectedEventId);
+        return events.Select(MapToViewModel);
     }
 
 
@@ -177,7 +167,7 @@ public class EventService(
         Guid userId = currentUser.UserId;// Override the userId with the current user's ID to ensure users can only upload their own avatars
         string userIdString = userId.ToString();
 
-        var eventImg = await eventRepository.GetByIdTrackedAsync(eventId);
+        var eventImg = await eventRepository.GetForUpdateAsync(eventId);
         if (eventImg is null)
             throw new InvalidOperationException("Event not found");
 
@@ -231,7 +221,7 @@ public class EventService(
 
     public async Task<bool> DeleteImageAsync(Guid eventId)
     {
-        var eventImg = await eventRepository.GetByIdTrackedAsync(eventId);
+        var eventImg = await eventRepository.GetForUpdateAsync(eventId);
         if (eventImg == null)
             throw new InvalidOperationException("Event not found");
 
@@ -252,22 +242,22 @@ public class EventService(
 
     // ─── Private Helpers ───────────────────────────────────────────────────────
 
-    private static EventViewModel MapToViewModel(Event e) => new()
+    private static readonly Expression<Func<Event, EventViewModel>> EventProjection = e => new EventViewModel
     {
-        Id = e.Id,
-        EventCode = e.EventCode,
-        Title = e.Title,
-        Description = e.Description,
-        BannerUrl = e.BannerUrl,
-        StartDate = e.StartDate,
-        EndDate = e.EndDate,
-        Status = e.Status,
-        VenueId = e.VenueId,
-        VenueName = e.Venue?.Name ?? string.Empty,
-        VenueCity = e.Venue?.City ?? string.Empty,
-        OrganizerName = e.Organizer?.FullName ?? string.Empty,
-        RowVersion = e.RowVersion,
-        TicketTypes = e.TicketTypes.Select(t => new TicketTypeViewModel
+        Id            = e.Id,
+        EventCode     = e.EventCode,
+        Title         = e.Title,
+        Description   = e.Description,
+        BannerUrl     = e.BannerUrl,
+        StartDate     = e.StartDate,
+        EndDate       = e.EndDate,
+        Status        = e.Status,
+        VenueId       = e.VenueId,
+        VenueName     = e.Venue != null ? e.Venue.Name : string.Empty,
+        VenueCity     = e.Venue != null ? e.Venue.City : string.Empty,
+        OrganizerName = e.Organizer != null ? (e.Organizer.FullName ?? e.Organizer.UserName ?? string.Empty) : string.Empty,
+        RowVersion    = e.RowVersion,
+        TicketTypes   = e.TicketTypes.Select(t => new TicketTypeViewModel
         {
             Id             = t.Id,
             Name           = t.Name,
@@ -277,6 +267,10 @@ public class EventService(
             AvailableSeats = t.AvailableSeats
         })
     };
+
+    private static readonly Func<Event, EventViewModel> MapToViewModelFunc = EventProjection.Compile();
+
+    private static EventViewModel MapToViewModel(Event e) => MapToViewModelFunc(e);
 
     /// <summary>Sinh EventCode theo format EVT-YYYYMMDD-XXXXXXXX (random 8 ký tự)</summary>
     private static string GenerateEventCode()

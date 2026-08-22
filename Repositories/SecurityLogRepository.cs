@@ -45,4 +45,10 @@ public class SecurityLogRepository(ApplicationDbContext context) : ISecurityLogR
     {
         return await context.SecurityLogs.AsNoTracking().FirstOrDefaultAsync(s => s.Id == id);
     }
+
+    public async Task AddAsync(SecurityLog log)
+    {
+        await context.SecurityLogs.AddAsync(log);
+        await context.SaveChangesAsync();
+    }
 }

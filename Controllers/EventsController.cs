@@ -2,12 +2,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using MiniEventTicketing.Common.Constants;
-using MiniEventTicketing.Common.fillter;
 using MiniEventTicketing.Common.Filters;
 using MiniEventTicketing.Common.Pagination;
-using MiniEventTicketing.Data;
 using MiniEventTicketing.Interfaces.Services;
-using MiniEventTicketing.Models;
 using MiniEventTicketing.ViewModels.Event;
 using MiniEventTicketing.ViewModels.Shared;
 using System.Security.Claims;
@@ -18,7 +15,8 @@ public class EventsController(
     IEventService eventService,
     ITicketTypeService ticketTypeService,
     IVenueService venueService,
-    IBookingService bookingService) : Controller
+    IBookingService bookingService,
+    ISecurityLogService securityLogService) : Controller
 {
     // GET: /Events
     public async Task<IActionResult> Index([FromQuery] PaginationParameters pagination)
@@ -63,9 +61,16 @@ public class EventsController(
     {
         if (ModelState.IsValid)
         {
-            await eventService.CreateAsync(model);
-            TempData["Success"] = "Tạo sự kiện thành công!";
-            return RedirectToAction(nameof(Index));
+            try
+            {
+                await eventService.CreateAsync(model);
+                TempData["Success"] = "Tạo sự kiện thành công!";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (InvalidOperationException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+            }
         }
 
         await PopulateVenueDropdownAsync(model.VenueId);
@@ -78,21 +83,8 @@ public class EventsController(
     {
         if (id == null) return NotFound();
 
-        var eventVm = await eventService.GetByIdAsync(id.Value);
-        if (eventVm == null) return NotFound();
-
-        var model = new EventUpdateViewModel
-        {
-            Id = eventVm.Id,
-            Title = eventVm.Title,
-            Description = eventVm.Description,
-            BannerUrl = eventVm.BannerUrl,
-            VenueId = eventVm.VenueId,
-            StartDate = eventVm.StartDate,
-            EndDate = eventVm.EndDate,
-            Status = eventVm.Status,
-            RowVersion = eventVm.RowVersion
-        };
+        var model = await eventService.GetForEditAsync(id.Value);
+        if (model == null) return NotFound();
 
         await PopulateVenueDropdownAsync(model.VenueId);
         return View(model);
@@ -146,8 +138,7 @@ public class EventsController(
     [LogSensitiveAction("DeleteEvent")]
     public async Task<IActionResult> DeleteConfirmed(Guid id)
     {
-        var result = await eventService.DeleteAsync(id);
-        if (!result) return NotFound();
+        if (!await eventService.DeleteAsync(id)) return NotFound();
 
         TempData["Success"] = "Xóa sự kiện thành công!";
         return RedirectToAction(nameof(Index));
@@ -177,8 +168,7 @@ public class EventsController(
         {
             try
             {
-                var result = await ticketTypeService.AdjustStockAsync(model);
-                if (!result) return NotFound();
+                if (!await ticketTypeService.AdjustStockAsync(model)) return NotFound();
 
                 TempData["Success"] = "Điều chỉnh số lượng ghế thành công!";
                 return RedirectToAction(nameof(Detail), new { id = model.EventId });
@@ -207,20 +197,16 @@ public class EventsController(
         }
         catch (Exception ex)
         {
-            var dbContext = HttpContext.RequestServices.GetRequiredService<ApplicationDbContext>();
             var userIdStr = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             _ = Guid.TryParse(userIdStr, out var userId);
             
-            dbContext.SecurityLogs.Add(new SecurityLog
-            {
-                Action = "UploadRejected",
-                Result = "Failed",
-                IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown",
-                Details = ex.Message,
-                CreatedAt = DateTime.UtcNow,
-                CreatedBy = userId != Guid.Empty ? userId : null
-            });
-            await dbContext.SaveChangesAsync();
+            await securityLogService.LogAsync(
+                action: "UploadRejected",
+                result: "Failed",
+                details: ex.Message,
+                userId: userId != Guid.Empty ? userId : null,
+                ipAddress: HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown"
+            );
 
             return Json(new { success = false, message = ex.Message });
         }

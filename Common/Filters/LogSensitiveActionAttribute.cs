@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.DependencyInjection;
-using MiniEventTicketing.Data;
-using MiniEventTicketing.Models;
+using MiniEventTicketing.Interfaces.Services;
 using System.Security.Claims;
 using System.Text.Json;
 
@@ -23,7 +22,7 @@ public class LogSensitiveActionAttribute : ActionFilterAttribute
         // Chỉ log nếu action không trả về lỗi (hoặc tùy theo logic bạn muốn log cả lỗi)
         if (executedContext.Exception == null)
         {
-            var dbContext = context.HttpContext.RequestServices.GetRequiredService<ApplicationDbContext>();
+            var securityLogService = context.HttpContext.RequestServices.GetRequiredService<ISecurityLogService>();
             var user = context.HttpContext.User;
             var userIdStr = user?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             _ = Guid.TryParse(userIdStr, out var userId);
@@ -47,18 +46,13 @@ public class LogSensitiveActionAttribute : ActionFilterAttribute
                 detailsStr = "Lỗi khi serialize tham số: " + ex.Message;
             }
 
-            var log = new SecurityLog
-            {
-                Action = $"SensitiveOp:{_actionName}",
-                Result = "Success",
-                IpAddress = context.HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown",
-                Details = detailsStr,
-                CreatedAt = DateTime.UtcNow,
-                CreatedBy = userId != Guid.Empty ? userId : null
-            };
-
-            dbContext.SecurityLogs.Add(log);
-            await dbContext.SaveChangesAsync();
+            await securityLogService.LogAsync(
+                action: $"SensitiveOp:{_actionName}",
+                result: "Success",
+                details: detailsStr,
+                userId: userId != Guid.Empty ? userId : null,
+                ipAddress: context.HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown"
+            );
         }
     }
 }

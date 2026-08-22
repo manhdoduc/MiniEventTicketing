@@ -1,14 +1,12 @@
 using Microsoft.AspNetCore.Http;
-using MiniEventTicketing.Data;
-using MiniEventTicketing.Models;
+using MiniEventTicketing.Interfaces.Services;
 using System.Security.Claims;
-using System.Text.Json;
 
 namespace MiniEventTicketing.Middlewares;
 
 public class SecurityLoggingMiddleware(RequestDelegate next)
 {
-    public async Task InvokeAsync(HttpContext context, ApplicationDbContext dbContext)
+    public async Task InvokeAsync(HttpContext context, ISecurityLogService securityLogService)
     {
         await next(context);
 
@@ -23,18 +21,13 @@ public class SecurityLoggingMiddleware(RequestDelegate next)
             var userIdStr = user?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             _ = Guid.TryParse(userIdStr, out var userId);
 
-            var log = new SecurityLog
-            {
-                Action = "AccessDenied",
-                Result = "Failed",
-                IpAddress = context.Connection.RemoteIpAddress?.ToString() ?? "Unknown",
-                Details = $"User attempted to access restricted path: {context.Request.Path}",
-                CreatedAt = DateTime.UtcNow,
-                CreatedBy = userId != Guid.Empty ? userId : null
-            };
-
-            dbContext.SecurityLogs.Add(log);
-            await dbContext.SaveChangesAsync();
+            await securityLogService.LogAsync(
+                action: "AccessDenied",
+                result: "Failed",
+                details: $"User attempted to access restricted path: {context.Request.Path}",
+                userId: userId != Guid.Empty ? userId : null,
+                ipAddress: context.Connection.RemoteIpAddress?.ToString() ?? "Unknown"
+            );
         }
     }
 }

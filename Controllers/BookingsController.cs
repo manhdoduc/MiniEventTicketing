@@ -1,10 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using MiniEventTicketing.Interfaces.Repositories;
+using MiniEventTicketing.Common.Constants;
 using MiniEventTicketing.Interfaces.Services;
 using MiniEventTicketing.ViewModels.Booking;
-using Microsoft.AspNetCore.Authorization;
-using MiniEventTicketing.Common.Constants;
 
 namespace MiniEventTicketing.Controllers;
 
@@ -87,8 +86,7 @@ public class BookingsController(
     {
         try
         {
-            var result = await bookingService.PayAsync(id);
-            if (result)
+            if (await bookingService.PayAsync(id))
             {
                 TempData["Success"] = "Thanh toán thành công! Vé của bạn đã được xác nhận.";
             }
@@ -116,8 +114,7 @@ public class BookingsController(
     {
         try
         {
-            var result = await bookingService.CancelAsync(id);
-            if (result)
+            if (await bookingService.CancelAsync(id))
             {
                 TempData["Success"] = "Đã hủy đơn đặt vé thành công và hoàn trả số lượng ghế.";
             }
@@ -177,12 +174,7 @@ public class BookingsController(
 
     private async Task PopulateDropdownsAsync(Guid? selectedEventId = null)
     {
-        var allEvents = await eventService.GetAllAsync();
-        var activeEvents = allEvents
-            .Where(e => (e.Status == Enums.EventStatus.Published && e.EndDate > DateTime.UtcNow)
-                     || (selectedEventId.HasValue && e.Id == selectedEventId.Value))
-            .ToList();
-
+        var activeEvents = await eventService.GetActiveEventsForBookingAsync(selectedEventId);
         ViewBag.Events = new SelectList(activeEvents, "Id", "Title", selectedEventId);
     }
 }

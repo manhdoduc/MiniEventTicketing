@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MiniEventTicketing.Common.Constants;
-using MiniEventTicketing.Interfaces.Repositories;
 using MiniEventTicketing.Interfaces.Services;
 using System.Text.Json;
 using System.Text.Json.Serialization;

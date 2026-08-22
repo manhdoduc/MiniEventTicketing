@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using MiniEventTicketing.Common.fillter;
+using MiniEventTicketing.Common.Filters;
 using MiniEventTicketing.Data;
 using MiniEventTicketing.Interfaces.Repositories;
 using MiniEventTicketing.Interfaces.Services;
@@ -36,7 +36,7 @@ public class EventRepository(ApplicationDbContext context) : IEventRepository
             .FirstOrDefaultAsync(e => e.Id == id);
     }
 
-    public async Task<Event?> GetByIdTrackedAsync(Guid id)
+    public async Task<Event?> GetForUpdateAsync(Guid id)
     {
         return await context.Events.FindAsync(id);
     }
@@ -95,11 +95,13 @@ public class EventRepository(ApplicationDbContext context) : IEventRepository
         return query;
     }
 
-    public async Task<IEnumerable<Event>> GetActivePublishedEventsAsync()
+    public async Task<IEnumerable<Event>> GetActivePublishedEventsAsync(Guid? selectedEventId = null)
     {
+        var now = DateTime.UtcNow;
         return await context.Events
             .AsNoTracking()
-            .Where(e => e.Status == Enums.EventStatus.Published && e.EndDate > DateTime.UtcNow)
+            .Where(e => (e.Status == Enums.EventStatus.Published && e.EndDate > now)
+                     || (selectedEventId.HasValue && e.Id == selectedEventId.Value))
             .OrderBy(e => e.StartDate)
             .ToListAsync();
     }

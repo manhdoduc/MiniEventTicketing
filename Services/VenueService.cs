@@ -6,6 +6,7 @@ using MiniEventTicketing.Interfaces.Services;
 using MiniEventTicketing.Models;
 using MiniEventTicketing.Interfaces.Storage;
 using MiniEventTicketing.ViewModels.Venue;
+using System.Linq.Expressions;
 
 namespace MiniEventTicketing.Services;
 
@@ -18,36 +19,14 @@ public class VenueService(
 {
     public Task<PageResult<VenueViewModel>> GetPagedAsync(PaginationParameters pagination)
     {
-        var query = venueRepository.GetQueryable().Select(v => new VenueViewModel
-        {
-            Id          = v.Id,
-            Name        = v.Name,
-            Address     = v.Address,
-            City        = v.City,
-            Capacity    = v.Capacity,
-            TotalSeats  = v.TotalSeats,
-            Description = v.Description,
-            ImageUrl    = v.ImageUrl,
-            RowVersion  = v.RowVersion
-        });
+        var query = venueRepository.GetQueryable().Select(VenueProjection);
         return query.ToPageResultAsync(pagination);
     }
 
     public async Task<IEnumerable<VenueViewModel>> GetAllAsync()
     {
         var venues = await venueRepository.GetAllAsync();
-        return venues.Select(v => new VenueViewModel
-        {
-            Id = v.Id,
-            Name = v.Name,
-            Address = v.Address,
-            City = v.City,
-            Capacity = v.Capacity,
-            TotalSeats = v.TotalSeats,
-            Description = v.Description,
-            ImageUrl = v.ImageUrl,
-            RowVersion = v.RowVersion
-        });
+        return venues.Select(MapToViewModel);
     }
 
     public async Task<VenueViewModel?> GetByIdAsync(Guid id)
@@ -55,18 +34,7 @@ public class VenueService(
         var venue = await venueRepository.GetByIdAsync(id);
         if (venue == null) return null;
 
-        return new VenueViewModel
-        {
-            Id = venue.Id,
-            Name = venue.Name,
-            Address = venue.Address,
-            City = venue.City,
-            Capacity = venue.Capacity,
-            TotalSeats = venue.TotalSeats,
-            Description = venue.Description,
-            ImageUrl = venue.ImageUrl,
-            RowVersion = venue.RowVersion
-        };
+        return MapToViewModel(venue);
     }
 
     public async Task<VenueViewModel> CreateAsync(VenueCreateViewModel model)
@@ -86,23 +54,12 @@ public class VenueService(
 
         logger.LogInformation("Created new venue {VenueId} with name '{VenueName}'", venue.Id, venue.Name);
 
-        return new VenueViewModel
-        {
-            Id = venue.Id,
-            Name = venue.Name,
-            Address = venue.Address,
-            City = venue.City,
-            Capacity = venue.Capacity,
-            TotalSeats = venue.TotalSeats,
-            Description = venue.Description,
-            ImageUrl = venue.ImageUrl,
-            RowVersion = venue.RowVersion
-        };
+        return MapToViewModel(venue);
     }
 
     public async Task<bool> UpdateAsync(VenueUpdateViewModel model)
     {
-        var venue = await venueRepository.GetByIdTrackedAsync(model.Id);
+        var venue = await venueRepository.GetForUpdateAsync(model.Id);
         if (venue == null) return false;
 
         venue.Name = model.Name;
@@ -129,7 +86,7 @@ public class VenueService(
 
     public async Task<bool> DeleteAsync(Guid id)
     {
-        var venue = await venueRepository.GetByIdTrackedAsync(id);
+        var venue = await venueRepository.GetForUpdateAsync(id);
         if (venue == null) return false;
 
         // Note: Optional check if events exist before deleting could be added here
@@ -147,7 +104,7 @@ public class VenueService(
         Guid userId = currentUser.UserId;
         string userIdString = userId.ToString();
 
-        var venue = await venueRepository.GetByIdTrackedAsync(venueId);
+        var venue = await venueRepository.GetForUpdateAsync(venueId);
         if (venue is null)
             throw new InvalidOperationException("Venue not found");
 
@@ -182,7 +139,7 @@ public class VenueService(
 
     public async Task<bool> DeleteImageAsync(Guid venueId)
     {
-        var venue = await venueRepository.GetByIdTrackedAsync(venueId);
+        var venue = await venueRepository.GetForUpdateAsync(venueId);
         if (venue == null)
             throw new InvalidOperationException("Venue not found");
 
@@ -192,16 +149,37 @@ public class VenueService(
         var imageUrl = venue.ImageUrl;
         venue.ImageUrl = null;
 
+        venueRepository.Update(venue, venue.RowVersion);
+        await unitOfWork.SaveChangesAsync();
+
         try
         {
-            venueRepository.Update(venue, venue.RowVersion);
-            await unitOfWork.SaveChangesAsync();
             await storageService.DeleteFile(imageUrl);
-            return true;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            throw new InvalidOperationException("Failed to delete venue image");
+            logger.LogWarning(ex, "Failed to delete storage file {ImageUrl} for venue {VenueId} after database update", imageUrl, venueId);
         }
+
+        return true;
     }
+
+    // ─── Private Helpers ───────────────────────────────────────────────────────
+
+    private static readonly Expression<Func<Venue, VenueViewModel>> VenueProjection = v => new VenueViewModel
+    {
+        Id          = v.Id,
+        Name        = v.Name,
+        Address     = v.Address,
+        City        = v.City,
+        Capacity    = v.Capacity,
+        TotalSeats  = v.TotalSeats,
+        Description = v.Description,
+        ImageUrl    = v.ImageUrl,
+        RowVersion  = v.RowVersion
+    };
+
+    private static readonly Func<Venue, VenueViewModel> MapToViewModelFunc = VenueProjection.Compile();
+
+    private static VenueViewModel MapToViewModel(Venue v) => MapToViewModelFunc(v);
 }

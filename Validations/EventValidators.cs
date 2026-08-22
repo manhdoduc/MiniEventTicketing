@@ -7,12 +7,8 @@ namespace MiniEventTicketing.Validations;
 
 public class EventCreateValidator : AbstractValidator<EventCreateViewModel>
 {
-    private readonly IVenueService _venueService;
-
-    public EventCreateValidator(IVenueService venueService)
+    public EventCreateValidator()
     {
-        _venueService = venueService;
-
         RuleFor(x => x.Title).NotEmpty().WithMessage("Vui lòng nhập tiêu đề").MaximumLength(300);
         RuleFor(x => x.VenueId).NotEmpty().WithMessage("Vui lòng chọn địa điểm");
         RuleFor(x => x.StartDate).NotEmpty().WithMessage("Vui lòng nhập ngày bắt đầu")
@@ -23,24 +19,6 @@ public class EventCreateValidator : AbstractValidator<EventCreateViewModel>
 
         RuleFor(x => x.TicketTypes)
             .NotEmpty().WithMessage("Vui lòng thêm ít nhất một loại vé cho sự kiện.");
-
-        RuleFor(x => x)
-            .Custom((model, context) =>
-            {
-                if (model.VenueId == Guid.Empty || model.TicketTypes == null || !model.TicketTypes.Any())
-                    return;
-
-                // ASP.NET auto-validation không hỗ trợ async, dùng sync call
-                var venue = _venueService.GetByIdAsync(model.VenueId).GetAwaiter().GetResult();
-                if (venue != null)
-                {
-                    var totalTicketSeats = model.TicketTypes.Sum(t => t.TotalSeats);
-                    if (totalTicketSeats > venue.TotalSeats)
-                    {
-                        context.AddFailure(string.Empty, $"Tổng số lượng vé phát hành ({totalTicketSeats}) vượt quá sức chứa của địa điểm ({venue.TotalSeats}).");
-                    }
-                }
-            });
     }
 }
 

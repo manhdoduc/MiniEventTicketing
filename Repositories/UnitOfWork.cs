@@ -15,9 +15,4 @@ public class UnitOfWork(ApplicationDbContext context) : IUnitOfWork
     {
         return await context.Database.BeginTransactionAsync(cancellationToken);
     }
-
-    public void Dispose()
-    {
-        context.Dispose();
-    }
 }
